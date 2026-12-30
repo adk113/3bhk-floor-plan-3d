@@ -17,9 +17,9 @@ import {
   SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js';
-import { buildArchitecture } from './architecture.js';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js';
+} from './layout_math.js?v=3';
+import { buildArchitecture } from './architecture.js?v=3';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=3';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
 
@@ -791,7 +791,6 @@ function updateRoomSwapDropdown() {
     roomSwapSelect.innerHTML = `<option value="">Choose preset…</option>` +
       options.map((op) => `<option value="${op.id}">${op.name}</option>`).join('');
   }
-  btnLivingOptions.classList.toggle('hidden', activePlan.id !== '3bhk_unit02');
   if (activePlan.id !== '3bhk_unit02') {
     livingOptionsBar.classList.add('hidden');
     btnLivingOptions.classList.remove('active');
@@ -819,7 +818,10 @@ function renderLivingOptionsBar() {
 }
 
 function toggleLivingOptionsBar(forceShow = null) {
-  if (activePlan.id !== '3bhk_unit02') return;
+  if (activePlan.id !== '3bhk_unit02') {
+    applySamplePreset(SAMPLE_PRESETS[0]);
+    forceShow = true;
+  }
   const shouldShow = forceShow !== null ? forceShow : livingOptionsBar.classList.contains('hidden');
   livingOptionsBar.classList.toggle('hidden', !shouldShow);
   btnLivingOptions.classList.toggle('active', shouldShow);
@@ -1212,6 +1214,11 @@ function jumpToRoomPreset(roomKey, switchDollhouse = true) {
   activeRoomKey = roomKey;
   document.querySelectorAll('.room-pill').forEach((p) => p.classList.toggle('active', p.dataset.room === roomKey));
   updateRoomSwapDropdown();
+  if (roomKey === 'living' && activePlan.id === '3bhk_unit02') {
+    livingOptionsBar.classList.remove('hidden');
+    btnLivingOptions.classList.add('active');
+    renderLivingOptionsBar();
+  }
 
   if (switchDollhouse && viewMode === 'fps') setViewMode('dollhouse');
   if (viewMode === 'plan2d') {
@@ -1807,6 +1814,9 @@ renderCatalogTab();
 setLighting(false);
 setBuildStage(6, false);
 updateHistoryButtons();
+renderLivingOptionsBar();
+livingOptionsBar.classList.remove('hidden');
+btnLivingOptions.classList.add('active');
 
 const clock = new THREE.Clock();
 function animate() {
