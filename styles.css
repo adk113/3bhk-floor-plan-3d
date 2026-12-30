@@ -419,6 +419,19 @@ html, body {
 }
 .lo-summary { font-size: 10.8px; color: #e2e8f0; line-height: 1.4; }
 .lo-actions { display: flex; gap: 6px; }
+.lo-kids-assign {
+  display: flex; flex-direction: column; gap: 4px;
+  padding-top: 6px; border-top: 1px solid var(--border);
+}
+.lo-kids-label { font-size: 9.8px; color: #fde68a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.lo-kids-pills { display: flex; gap: 4px; }
+.lo-kids-pill {
+  flex: 1; appearance: none; border: 1px solid var(--border-strong);
+  background: rgba(15, 23, 42, 0.8); color: #cbd5e1;
+  padding: 4px 5px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer;
+}
+.lo-kids-pill:hover { color: #fff; border-color: var(--accent-warm); }
+.lo-kids-pill.active { background: var(--accent); border-color: var(--accent); color: #0b1119; }
 
 .lo-room-tabs {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;

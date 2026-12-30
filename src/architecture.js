@@ -8,12 +8,12 @@
  *   Stage 6: Decor & lighting (area rug, sheer curtains, hanging clothes, chandelier, LEDs)
  */
 import * as THREE from 'three';
-import { FLOOR_PLANS, CEILING_HEIGHT, DECK_RAILING_H } from './layout_math.js?v=5';
+import { FLOOR_PLANS, CEILING_HEIGHT, DECK_RAILING_H } from './layout_math.js?v=6';
 import {
   getVitrifiedTileMaterial, getWoodFloorMaterial, getDeckTileMaterial,
   getBathTileMaterial, getKitchenTileMaterial, getGraniteMaterial,
   getWallPaintMaterial, getWoodLaminateMaterial, getWovenRugMaterial,
-} from './textures.js?v=5';
+} from './textures.js?v=6';
 
 function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);

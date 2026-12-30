@@ -14,12 +14,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   FLOOR_PLANS, BUILD_STAGES, COLOR_SWATCHES, FURNITURE_CATALOG,
-  SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, ROOM_DESIGN_OPTIONS, EYE_HEIGHT,
+  SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, ROOM_DESIGN_OPTIONS, KIDS_ROOM_ASSIGNMENTS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js?v=5';
-import { buildArchitecture } from './architecture.js?v=5';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=5';
+} from './layout_math.js?v=6';
+import { buildArchitecture } from './architecture.js?v=6';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=6';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
 
@@ -58,6 +58,8 @@ const loTitle = document.getElementById('lo-title');
 const loTag = document.getElementById('lo-tag');
 const loSummary = document.getElementById('lo-summary');
 const loToggleStorage = document.getElementById('lo-toggle-storage');
+const loKidsPills = document.getElementById('lo-kids-pills');
+let activeKidsAssignId = 'kids_in_bed1';
 let activeOptionsRoomKey = 'living';
 const activeOptionByRoom = {
   living: ROOM_DESIGN_OPTIONS.living.options[0].id,
@@ -853,6 +855,39 @@ function renderLivingOptionsBar() {
     });
     loPills.appendChild(b);
   }
+
+  loKidsPills.innerHTML = '';
+  for (const ka of KIDS_ROOM_ASSIGNMENTS) {
+    const kb = document.createElement('button');
+    kb.className = 'lo-kids-pill' + (ka.id === activeKidsAssignId ? ' active' : '');
+    kb.textContent = ka.label;
+    kb.title = ka.title;
+    kb.addEventListener('click', () => applyKidsRoomAssignment(ka.id));
+    loKidsPills.appendChild(kb);
+  }
+}
+
+function applyKidsRoomAssignment(assignId) {
+  const assign = KIDS_ROOM_ASSIGNMENTS.find((k) => k.id === assignId);
+  if (!assign) return;
+  if (activePlan.id !== '3bhk_unit02') applySamplePreset(SAMPLE_PRESETS[0]);
+  pushHistory();
+  activeKidsAssignId = assignId;
+  let updated = [...furnitureItems];
+  for (const [roomId, presetId] of Object.entries(assign.roomPresets)) {
+    const p = ROOM_PRESET_LIBRARY[roomId]?.find((x) => x.id === presetId);
+    if (!p) continue;
+    updated = updated.filter((it) => it.room !== roomId);
+    updated.push(...p.items.map((it) => ({ ...it, id: `${it.id}_${++uidCounter}` })));
+    activeOptionByRoom[roomId] = presetId;
+  }
+  loadFurniture(updated, true);
+  setBuildStage(Math.max(currentStage, 5), false);
+  const focusRoom = assignId === 'kids_in_bed3' ? 'bedroom3' : assignId === 'kids_in_bed2' ? 'bedroom2' : 'bedroom1';
+  activeOptionsRoomKey = focusRoom;
+  renderLivingOptionsBar();
+  jumpToRoomPreset(focusRoom, true);
+  showToast(assign.title, 3200);
 }
 
 function toggleLivingOptionsBar(forceShow = null) {

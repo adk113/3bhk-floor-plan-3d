@@ -8,8 +8,8 @@
  * - Stage 1–6 build metadata (userData.buildStage)
  */
 import * as THREE from 'three';
-import { getCatalogItem, cm } from './layout_math.js?v=5';
-import { getFabricMaterial, getWoodLaminateMaterial, getContactShadowMaterial } from './textures.js?v=5';
+import { getCatalogItem, cm } from './layout_math.js?v=6';
+import { getFabricMaterial, getWoodLaminateMaterial, getContactShadowMaterial } from './textures.js?v=6';
 
 function box(parent, w, h, d, x, y, z, mat, cast = true, receive = true, tintable = false) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);

@@ -122,6 +122,10 @@ export const ROOMS = [
     x1: 11.024, x2: 14.682, z1: 1.290, z2: 4.948, floor: 'wood', labelPos: [12.85, 0.3, 3.12],
   },
   {
+    id: 'standing_balcony_b3', name: 'Standing Balcony (Deck Extension)', shortName: 'St. Balcony',
+    x1: 10.884, x2: 14.852, z1: 5.088, z2: 5.505, floor: 'deck_tile', openAir: true, labelPos: [12.85, 0.3, 5.30],
+  },
+  {
     id: 'bedroom2', name: 'Bedroom-2 (Master Suite)', shortName: 'Master Bed-2',
     x1: 12.212, x2: 16.555, z1: -2.812, z2: 1.150, floor: 'wood', labelPos: [14.38, 0.3, -0.83],
   },
@@ -207,12 +211,12 @@ export const WALLS = [
     id: 'w_living_deck', axis: 'x', z1: 3.962, z2: 4.133, s1: 3.747, s2: 10.884,
     openings: [{ s1: 3.85, s2: 10.78, y1: 0, y2: WINDOW_TOP, type: 'sliding_deck' }],
   },
-  { id: 'w_bed3_west', axis: 'z', x1: 10.884, x2: 11.024, s1: 1.150, s2: 5.118, openings: [] },
+  { id: 'w_bed3_west', axis: 'z', x1: 10.884, x2: 11.024, s1: 1.150, s2: 5.088, openings: [] },
   {
-    id: 'w_bed3_south', axis: 'x', z1: 4.948, z2: 5.118, s1: 10.884, s2: 14.852, exterior: true,
-    openings: [{ s1: 11.75, s2: 13.75, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' }],
+    id: 'w_bed3_south', axis: 'x', z1: 4.948, z2: 5.088, s1: 10.884, s2: 14.852, exterior: true,
+    openings: [{ s1: 11.75, s2: 13.75, y1: 0, y2: WINDOW_TOP, type: 'sliding_deck' }],
   },
-  { id: 'w_bed3_east', axis: 'z', x1: 14.682, x2: 14.852, s1: 1.150, s2: 5.118, exterior: true, openings: [] },
+  { id: 'w_bed3_east', axis: 'z', x1: 14.682, x2: 14.852, s1: 1.150, s2: 5.088, exterior: true, openings: [] },
   {
     id: 'w_bed3_north', axis: 'x', z1: 1.150, z2: 1.290, s1: 10.884, s2: 16.725,
     openings: [{ s1: 11.12, s2: 12.02, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_bed3' }],
@@ -337,7 +341,7 @@ export const FLOOR_PLANS = {
     tourWaypoints: TOUR_WAYPOINTS,
     fpsSpawn: [7.60, EYE_HEIGHT, -1.05],
     fpsYaw: Math.PI,
-    deckRail: { southX1: 3.747, southX2: 10.884, southZ: 5.48, eastX: 10.88, eastZ1: 4.133, eastZ2: 5.505 },
+    deckRail: { southX1: 3.747, southX2: 14.852, southZ: 5.48, eastX: 14.83, eastZ1: 4.95, eastZ2: 5.505 },
     rug: { x: 9.15, z: 2.25, w: 2.45, d: 2.25 },
     diningLight: [5.15, 2.15],
     walkIn: { x1: 12.212, x2: 13.787, z1: -4.692, z2: -2.812 },
@@ -1076,6 +1080,24 @@ export const ROOM_DESIGN_OPTIONS = {
           { id: 'm4_bench', type: 'foot_storage_bench', room: 'bedroom2', x: 14.12, z: -0.82, rotY: -Math.PI / 2, isOpen: false },
         ],
       },
+      {
+        id: 'b2_opt5_combined_kids',
+        shortTitle: "Opt 5 · Kids' Zoned",
+        name: "Spacious Kids' Room (17yo + 8yo in Master)",
+        storageTag: 'Largest Kids Suite + Walk-In',
+        summary: 'Moves both kids into the largest 14\'3" × 13\'0" bedroom (+ Walk-In!): 17yo Murphy bed & window desk on East, 8yo Loft + Play Corner on West, divided by bookshelf & curtain.',
+        items: [
+          { id: 'b2k_ward', type: 'split_wardrobe', room: 'bedroom2', x: 14.95, z: -2.48, rotY: 0, label: 'Shared 50/50 Wardrobe' },
+          { id: 'b2k_murphy', type: 'murphy_bed_single', room: 'bedroom2', x: 15.65, z: 0.92, rotY: Math.PI, isOpen: false, label: "Daughter's Murphy Bed" },
+          { id: 'b2k_desk', type: 'college_desk', room: 'bedroom2', x: 16.22, z: -0.75, rotY: -Math.PI / 2, label: 'Window Study Desk' },
+          { id: 'b2k_ch', type: 'study_chair', room: 'bedroom2', x: 15.62, z: -0.75, rotY: Math.PI / 2, parentGroup: 'college_desk' },
+          { id: 'b2k_loft', type: 'loft_bed_son', room: 'bedroom2', x: 12.74, z: -1.15, rotY: 0, label: "Son's Mid-Sleeper Loft" },
+          { id: 'b2k_hw', type: 'homework_desk', room: 'bedroom2', x: 12.74, z: -1.15, rotY: Math.PI / 2, parentGroup: 'loft_bed_son' },
+          { id: 'b2k_play', type: 'kids_play_corner', room: 'bedroom2', x: 13.45, z: 0.78, rotY: Math.PI, label: "Son's Play & Toy Corner" },
+          { id: 'b2k_div', type: 'bookshelf_divider', room: 'bedroom2', x: 14.38, z: -0.10, rotY: 0 },
+          { id: 'b2k_curt', type: 'privacy_curtain', room: 'bedroom2', x: 14.38, z: -0.35, rotY: 0, isOpen: true, label: 'Kids Privacy Curtain' },
+        ],
+      },
     ],
   },
   bedroom1: {
@@ -1174,9 +1196,60 @@ export const ROOM_DESIGN_OPTIONS = {
           { id: 'b3g_tv', type: 'tv_console', room: 'bedroom3', x: 11.24, z: 3.35, rotY: Math.PI / 2 },
         ],
       },
+      {
+        id: 'b3_opt5_combined_kids',
+        shortTitle: "Opt 5 · Kids' Zoned",
+        name: "Combined Kids' Room (in Flex Bed-3)",
+        storageTag: 'Standing Balcony · 17yo + 8yo',
+        summary: 'Moves both kids into Flex Bed-3 with standing balcony access: 17yo Murphy bed + study desk (West), 8yo Loft + homework desk (East), divider & curtain — balcony door stays clear!',
+        items: [
+          { id: 'b3k_ward', type: 'split_wardrobe', room: 'bedroom3', x: 13.55, z: 1.60, rotY: 0, label: 'Shared 50/50 Wardrobe' },
+          { id: 'b3k_murphy', type: 'murphy_bed_single', room: 'bedroom3', x: 11.24, z: 2.85, rotY: Math.PI / 2, isOpen: false, label: "Daughter's Murphy Bed" },
+          { id: 'b3k_desk', type: 'college_desk', room: 'bedroom3', x: 11.34, z: 4.10, rotY: Math.PI / 2, label: 'Study Desk (Balcony Light)' },
+          { id: 'b3k_ch', type: 'study_chair', room: 'bedroom3', x: 11.98, z: 4.10, rotY: -Math.PI / 2, parentGroup: 'college_desk' },
+          { id: 'b3k_loft', type: 'loft_bed_son', room: 'bedroom3', x: 14.16, z: 3.45, rotY: 0, label: "Son's Mid-Sleeper Loft" },
+          { id: 'b3k_hw', type: 'homework_desk', room: 'bedroom3', x: 14.16, z: 3.45, rotY: -Math.PI / 2, parentGroup: 'loft_bed_son' },
+          { id: 'b3k_div', type: 'bookshelf_divider', room: 'bedroom3', x: 12.82, z: 3.35, rotY: 0 },
+          { id: 'b3k_curt', type: 'privacy_curtain', room: 'bedroom3', x: 12.82, z: 3.20, rotY: 0, isOpen: true, label: 'Kids Privacy Curtain' },
+        ],
+      },
     ],
   },
 };
+
+// One-click assignment to move the Combined Kids' Room between Bed-1, Flex Bed-3, and Master Bed-2
+export const KIDS_ROOM_ASSIGNMENTS = [
+  {
+    id: 'kids_in_bed1',
+    label: 'Bed-1',
+    title: 'Kids in Bed-1 (Default) · Master in Bed-2 · Flex in Bed-3',
+    roomPresets: {
+      bedroom1: 'b1_combined_kids',
+      bedroom2: 'b2_opt1_minimal',
+      bedroom3: 'b3_guest_flex',
+    },
+  },
+  {
+    id: 'kids_in_bed3',
+    label: 'Flex Bed-3',
+    title: 'Kids in Flex Bed-3 (Standing Balcony) · Master in Bed-2 · Flex Study in Bed-1',
+    roomPresets: {
+      bedroom3: 'b3_opt5_combined_kids',
+      bedroom2: 'b2_opt1_minimal',
+      bedroom1: 'b1_teen_suite',
+    },
+  },
+  {
+    id: 'kids_in_bed2',
+    label: 'Master Bed-2',
+    title: 'Kids in Spacious Master Bed-2 (+ Walk-In) · Parents Suite in Bed-1 · Flex in Bed-3',
+    roomPresets: {
+      bedroom2: 'b2_opt5_combined_kids',
+      bedroom1: 'b1_teen_suite',
+      bedroom3: 'b3_guest_flex',
+    },
+  },
+];
 
 export const ROOM_PRESET_LIBRARY = {
   bedroom1: ROOM_DESIGN_OPTIONS.bedroom1.options.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['bedroom1'] })),
