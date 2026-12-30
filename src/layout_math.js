@@ -1,0 +1,967 @@
+/**
+ * Single Source of Truth for Unit 02 (Building 07, Tower 17) & Compact 2BHK Sample
+ * All spatial math, exact imperial/metric conversions, multi-plan room footprints,
+ * wall segments & doorway/window openings, furniture catalog dimensions with
+ * Stage 1–6 build mappings, Sample Design Presets (1–4), Room Preset Library,
+ * color swatches, clearance analysis, and walkthrough tour waypoints.
+ */
+
+export const FT = 0.3048;
+export const IN = 0.0254;
+export const ftIn = (ft, inches = 0) => ft * FT + inches * IN;
+export const cm = (val) => val / 100;
+
+export const CEILING_HEIGHT = ftIn(9, 6);   // 9.5 ft / 2.8956 m
+export const DOOR_HEIGHT = ftIn(7, 0);      // 7.0 ft / 2.1336 m
+export const WINDOW_SILL = ftIn(3, 0);      // 3.0 ft / 0.9144 m
+export const WINDOW_TOP = ftIn(7, 6);       // 7.5 ft / 2.2860 m
+export const DECK_RAILING_H = ftIn(3, 6);   // 3.5 ft / 1.0668 m
+export const EYE_HEIGHT = ftIn(5, 6);       // 5.5 ft / 1.6764 m
+export const MIN_CLEARANCE = 0.90;          // 90 cm (~3 ft)
+export const WALL_T = 0.14;
+export const EXT_WALL_T = 0.17;
+
+export function formatFtIn(meters) {
+  const totalInches = Math.round(meters / IN);
+  const feet = Math.floor(totalInches / 12);
+  const inches = totalInches % 12;
+  if (feet === 0) return `${inches}"`;
+  return `${feet}'${inches}"`;
+}
+
+export function formatCm(meters) {
+  return `${Math.round(meters * 100)} cm`;
+}
+
+export function formatDimsDual(w, d, h) {
+  return {
+    ft: `${formatFtIn(w)} × ${formatFtIn(d)} × ${formatFtIn(h)}`,
+    cm: `${Math.round(w * 100)} × ${Math.round(d * 100)} × ${Math.round(h * 100)} cm`,
+  };
+}
+
+export function formatAreaDual(w, d) {
+  return {
+    ft: `${formatFtIn(w)} × ${formatFtIn(d)}`,
+    cm: `${Math.round(w * 100)} × ${Math.round(d * 100)} cm`,
+  };
+}
+
+// ============================================================
+// Stage 1–6 Build Timeline Metadata
+// ============================================================
+export const BUILD_STAGES = [
+  { id: 1, short: '1 · Shell', name: 'Structural Shell & Walls', desc: 'Exterior plinth, load-bearing walls, shafts & partitions.' },
+  { id: 2, short: '2 · Floors & Glass', name: 'Flooring, Doors & Glazing', desc: 'Vitrified/oak floors, sliding deck doors, windows & glass railings.' },
+  { id: 3, short: '3 · Woodwork', name: 'Woodwork & Cabinetry', desc: 'Modular kitchen counters, cabinets, walk-in shelving & bar counters.' },
+  { id: 4, short: '4 · Appliances', name: 'Appliances & Sanitaryware', desc: 'Fridge, dishwasher, washer, stove, chimney, WCs & vanity sinks.' },
+  { id: 5, short: '5 · Furniture', name: 'Core & Convertible Furniture', desc: 'Beds, Murphy beds, sofas, desks, wardrobes & dining sets.' },
+  { id: 6, short: '6 · Decor', name: 'Lighting, Rugs & Decor', desc: 'Area rugs, sheer curtains, planters, pendants & warm LED fixtures.' },
+];
+
+// ============================================================
+// Curated Material / Color Swatches for Live Editing
+// ============================================================
+export const COLOR_SWATCHES = [
+  { name: 'Default Finish', hex: null },
+  { name: 'Warm Oak', hex: '#a8794d' },
+  { name: 'Dark Walnut', hex: '#5b3b28' },
+  { name: 'Nordic White', hex: '#eeeae2' },
+  { name: 'Slate Blue', hex: '#4c657c' },
+  { name: 'Sage Green', hex: '#6d8471' },
+  { name: 'Dusty Rose', hex: '#b67879' },
+  { name: 'Mustard Gold', hex: '#c89d47' },
+];
+
+// ============================================================
+// Plan 1: 3BHK Apartment (Building 07, Tower 17, Unit 02)
+// ============================================================
+export const ROOMS = [
+  {
+    id: 'bedroom1', name: "Bedroom-1 (Kids' Room)", shortName: "Kids' Bed-1",
+    x1: 0.0, x2: 3.607, z1: 1.695, z2: 5.505, floor: 'wood', labelPos: [1.8, 0.3, 3.55],
+  },
+  {
+    id: 'bed1_vestibule', name: 'Bed-1 Vestibule', shortName: 'Vestibule',
+    x1: 2.584, x2: 3.607, z1: 0.0, z2: 1.695, floor: 'wood', isSubSpace: true,
+  },
+  {
+    id: 'toilet1', name: 'Toilet-1 (Kids)', shortName: 'Toilet-1',
+    x1: 0.0, x2: 2.464, z1: 0.0, z2: 1.575, floor: 'bath_tile', labelPos: [1.23, 0.3, 0.79],
+  },
+  {
+    id: 'utility', name: 'Utility Area', shortName: 'Utility',
+    x1: 0.0, x2: 1.397, z1: -2.553, z2: -0.140, floor: 'kitchen_tile', labelPos: [0.70, 0.3, -1.35],
+  },
+  {
+    id: 'kitchen', name: 'Kitchen', shortName: 'Kitchen',
+    x1: 1.517, x2: 5.429, z1: -2.553, z2: -0.140, floor: 'kitchen_tile', labelPos: [3.47, 0.3, -1.35],
+  },
+  {
+    id: 'living', name: 'Living & Dining Hall', shortName: 'Living & Dining',
+    x1: 3.747, x2: 10.884, z1: 0.0, z2: 3.962, floor: 'vitrified', labelPos: [7.31, 0.3, 1.98],
+  },
+  {
+    id: 'deck', name: 'Deck / Balcony', shortName: 'Deck',
+    x1: 3.747, x2: 10.884, z1: 4.133, z2: 5.505, floor: 'deck_tile', openAir: true, labelPos: [7.31, 0.3, 4.82],
+  },
+  {
+    id: 'foyer', name: 'Entrance Foyer', shortName: 'Foyer',
+    x1: 6.849, x2: 8.348, z1: -1.816, z2: -0.140, floor: 'vitrified', labelPos: [7.60, 0.3, -0.98],
+  },
+  {
+    id: 'toilet3', name: 'Common Toilet-3', shortName: 'Toilet-3',
+    x1: 9.608, x2: 12.072, z1: -1.715, z2: -0.140, floor: 'bath_tile', labelPos: [10.84, 0.3, -0.93],
+  },
+  {
+    id: 'passage', name: 'Passage', shortName: 'Passage',
+    x1: 10.884, x2: 12.072, z1: 0.0, z2: 1.150, floor: 'vitrified', isSubSpace: true,
+  },
+  {
+    id: 'bedroom3', name: 'Bedroom-3 (Guest / Flex)', shortName: 'Flex Bed-3',
+    x1: 11.024, x2: 14.682, z1: 1.290, z2: 4.948, floor: 'wood', labelPos: [12.85, 0.3, 3.12],
+  },
+  {
+    id: 'bedroom2', name: 'Bedroom-2 (Master Suite)', shortName: 'Master Bed-2',
+    x1: 12.212, x2: 16.555, z1: -2.812, z2: 1.150, floor: 'wood', labelPos: [14.38, 0.3, -0.83],
+  },
+  {
+    id: 'walkin', name: 'Walk-In Wardrobe', shortName: 'Walk-In',
+    x1: 12.212, x2: 13.787, z1: -4.692, z2: -2.812, floor: 'wood', labelPos: [13.00, 0.3, -3.75],
+  },
+  {
+    id: 'toilet2', name: 'Toilet-2 (Master)', shortName: 'Toilet-2',
+    x1: 13.939, x2: 16.555, z1: -4.659, z2: -2.932, floor: 'bath_tile', labelPos: [15.25, 0.3, -3.80],
+  },
+];
+
+export const SHAFTS = [
+  { id: 'shaft_north_t1', x1: -0.85, x2: 0.0, z1: 0.05, z2: 1.52 },
+  { id: 'shaft_foyer_t3', x1: 8.488, x2: 9.468, z1: -1.715, z2: -0.140 },
+  { id: 'shaft_east_t2', x1: 16.725, x2: 17.55, z1: -4.58, z2: -3.00 },
+];
+
+export const ENTRANCE_LANDING = { x1: 5.58, x2: 6.72, z1: -1.82, z2: -0.14 };
+
+export const APT_BOUNDS = {
+  minX: -0.85, maxX: 17.55, minZ: -4.86, maxZ: 5.68, centerX: 8.35, centerZ: 0.45,
+};
+
+export const WALLS = [
+  {
+    id: 'w_bed1_west', axis: 'z', x1: -0.17, x2: 0.0, s1: 0.0, s2: 5.675, exterior: true,
+    openings: [{ s1: 0.55, s2: 1.05, y1: 1.65, y2: 2.20, type: 'ventilator' }],
+  },
+  {
+    id: 'w_bed1_south', axis: 'x', z1: 5.505, z2: 5.675, s1: -0.17, s2: 3.747, exterior: true,
+    openings: [
+      { s1: 0.45, s2: 1.75, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' },
+      { s1: 2.35, s2: 3.30, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' },
+    ],
+  },
+  {
+    id: 'w_living_west', axis: 'z', x1: 3.607, x2: 3.747, s1: 0.0, s2: 5.675,
+    openings: [
+      { s1: 0.25, s2: 1.20, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_west_south' },
+      { s1: 4.30, s2: 5.30, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'deck_entry' },
+    ],
+  },
+  { id: 'w_t1_south', axis: 'x', z1: 1.575, z2: 1.695, s1: 0.0, s2: 2.584, openings: [] },
+  {
+    id: 'w_t1_east', axis: 'z', x1: 2.464, x2: 2.584, s1: 0.0, s2: 1.695,
+    openings: [{ s1: 0.55, s2: 1.35, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_t1' }],
+  },
+  {
+    id: 'w_util_west', axis: 'z', x1: -0.17, x2: 0.0, s1: -2.723, s2: 0.0, exterior: true,
+    openings: [{ s1: -2.05, s2: -0.75, y1: WINDOW_SILL + 0.15, y2: WINDOW_TOP, type: 'window' }],
+  },
+  {
+    id: 'w_util_kitchen_north', axis: 'x', z1: -2.723, z2: -2.553, s1: -0.17, s2: 5.599, exterior: true,
+    openings: [{ s1: 2.65, s2: 4.15, y1: WINDOW_SILL + 0.15, y2: WINDOW_TOP, type: 'window' }],
+  },
+  {
+    id: 'w_util_kitchen_div', axis: 'z', x1: 1.397, x2: 1.517, s1: -2.553, s2: -0.140,
+    openings: [{ s1: -2.28, s2: -1.32, y1: 0, y2: DOOR_HEIGHT, type: 'arch' }],
+  },
+  { id: 'w_kitchen_east', axis: 'z', x1: 5.429, x2: 5.599, s1: -2.723, s2: 0.0, exterior: true, openings: [] },
+  {
+    id: 'w_living_north', axis: 'x', z1: -0.140, z2: 0.0, s1: 0.0, s2: 12.212,
+    openings: [
+      { s1: 3.92, s2: 5.24, y1: 0, y2: DOOR_HEIGHT, type: 'arch' },
+      { s1: 6.95, s2: 8.25, y1: 0, y2: DOOR_HEIGHT + 0.15, type: 'arch' },
+      { s1: 11.02, s2: 11.82, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_t3' },
+    ],
+  },
+  {
+    id: 'w_foyer_west', axis: 'z', x1: 6.709, x2: 6.849, s1: -1.986, s2: -0.140, exterior: true,
+    openings: [{ s1: -1.55, s2: -0.50, y1: 0, y2: DOOR_HEIGHT, type: 'door', isMainDoor: true, doorSwing: 'main' }],
+  },
+  { id: 'w_foyer_north', axis: 'x', z1: -1.986, z2: -1.816, s1: 6.709, s2: 8.488, exterior: true, openings: [] },
+  { id: 'w_foyer_east', axis: 'z', x1: 8.348, x2: 8.488, s1: -1.986, s2: -0.140, openings: [] },
+  { id: 'w_t3_west', axis: 'z', x1: 9.468, x2: 9.608, s1: -1.885, s2: -0.140, openings: [] },
+  {
+    id: 'w_t3_north', axis: 'x', z1: -1.885, z2: -1.715, s1: 8.488, s2: 12.212, exterior: true,
+    openings: [{ s1: 10.35, s2: 11.15, y1: 1.65, y2: 2.20, type: 'ventilator' }],
+  },
+  {
+    id: 'w_living_deck', axis: 'x', z1: 3.962, z2: 4.133, s1: 3.747, s2: 10.884,
+    openings: [{ s1: 3.85, s2: 10.78, y1: 0, y2: WINDOW_TOP, type: 'sliding_deck' }],
+  },
+  { id: 'w_bed3_west', axis: 'z', x1: 10.884, x2: 11.024, s1: 1.150, s2: 5.118, openings: [] },
+  {
+    id: 'w_bed3_south', axis: 'x', z1: 4.948, z2: 5.118, s1: 10.884, s2: 14.852, exterior: true,
+    openings: [{ s1: 11.75, s2: 13.75, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' }],
+  },
+  { id: 'w_bed3_east', axis: 'z', x1: 14.682, x2: 14.852, s1: 1.150, s2: 5.118, exterior: true, openings: [] },
+  {
+    id: 'w_bed3_north', axis: 'x', z1: 1.150, z2: 1.290, s1: 10.884, s2: 16.725,
+    openings: [{ s1: 11.12, s2: 12.02, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_bed3' }],
+  },
+  {
+    id: 'w_bed2_west', axis: 'z', x1: 12.072, x2: 12.212, s1: -4.862, s2: 1.150,
+    openings: [{ s1: 0.12, s2: 1.02, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_bed2' }],
+  },
+  {
+    id: 'w_bed2_east', axis: 'z', x1: 16.555, x2: 16.725, s1: -4.829, s2: 1.320, exterior: true,
+    openings: [
+      { s1: -1.65, s2: 0.15, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' },
+      { s1: -4.05, s2: -3.50, y1: 1.65, y2: 2.20, type: 'ventilator' },
+    ],
+  },
+  {
+    id: 'w_bed2_north_walkin', axis: 'x', z1: -2.932, z2: -2.812, s1: 12.212, s2: 16.555,
+    openings: [{ s1: 12.42, s2: 13.48, y1: 0, y2: DOOR_HEIGHT, type: 'arch' }],
+  },
+  { id: 'w_walkin_north', axis: 'x', z1: -4.862, z2: -4.692, s1: 12.072, s2: 16.725, exterior: true, openings: [] },
+  {
+    id: 'w_walkin_t2_div', axis: 'z', x1: 13.787, x2: 13.939, s1: -4.692, s2: -2.812,
+    openings: [{ s1: -4.02, s2: -3.18, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_t2' }],
+  },
+];
+
+export const KITCHEN_COUNTERS = [
+  { id: 'k_east', x1: 4.829, x2: 5.429, z1: -2.553, z2: -0.140, h: 0.85 },
+  { id: 'k_north', x1: 2.320, x2: 4.829, z1: -2.553, z2: -1.953, h: 0.85 },
+  { id: 'k_west_sink', x1: 1.517, x2: 2.117, z1: -1.250, z2: -0.140, h: 0.85 },
+  { id: 'u_counter', x1: 0.0, x2: 0.60, z1: -2.553, z2: -1.650, h: 0.85 },
+];
+
+export const ROOM_PRESETS = {
+  full: { pos: [8.3, 18.0, 16.5], target: [8.3, 0.4, 0.5] },
+  foyer: { pos: [7.6, 5.8, 1.8], target: [7.6, 0.9, -0.95] },
+  living: { pos: [7.3, 8.8, 7.8], target: [7.3, 0.6, 2.0] },
+  deck: { pos: [4.2, 3.8, 8.2], target: [7.6, 0.8, 4.7] },
+  kitchen: { pos: [3.4, 6.2, 1.8], target: [3.0, 0.7, -1.4] },
+  bedroom2: { pos: [14.3, 7.5, 4.6], target: [14.4, 0.5, -1.1] },
+  bedroom1: { pos: [1.8, 7.4, 8.9], target: [1.8, 0.7, 3.6] },
+  bedroom3: { pos: [12.8, 7.0, 8.4], target: [12.85, 0.6, 3.1] },
+};
+
+export const TOUR_WAYPOINTS = [
+  { stage: "Entrance Foyer (4'11\" × 5'6\")", dur: 2.6, pos: [7.55, EYE_HEIGHT, -1.25], look: [7.55, 1.45, 2.2] },
+  { stage: "Living & Dining Hall (23'5\" × 13'0\")", dur: 3.4, pos: [6.80, EYE_HEIGHT, 0.55], look: [5.55, 1.05, 2.25] },
+  { stage: 'Living Lounge & Sliding Deck View', dur: 3.2, pos: [6.45, EYE_HEIGHT, 1.95], look: [8.85, 1.05, 2.40] },
+  { stage: "Deck / Balcony (23'5\" × 4'6\")", dur: 3.2, pos: [7.15, EYE_HEIGHT, 4.68], look: [5.25, 1.05, 4.82] },
+  { stage: "Kitchen & Utility (12'10\" × 7'11\")", dur: 3.2, pos: [4.55, EYE_HEIGHT, -0.35], look: [2.75, 1.05, -1.65] },
+  { stage: 'Master Suite Bed-2 — Hydraulic Storage Lift', dur: 4.0, pos: [12.85, EYE_HEIGHT + 0.1, -0.25], look: [15.45, 0.85, -0.82], trigger: { id: 'f_master_bed', isOpen: true } },
+  { stage: "Kids' Bed-1 — Daughter's Murphy Bed Opening", dur: 4.2, pos: [2.75, EYE_HEIGHT, 2.45], look: [0.55, 0.95, 3.35], trigger: { id: 'f_murphy_b1', isOpen: true } },
+  { stage: 'Bedroom-3 — Queen Murphy & Sofa-Cum-Bed', dur: 4.5, pos: [11.65, EYE_HEIGHT, 2.35], look: [14.20, 0.85, 3.10], trigger: { multi: [{ id: 'f_murphy_b3', isOpen: true }, { id: 'f_sofabed_b3', isOpen: true }] } },
+  { stage: 'Full-Flat 3D Dollhouse Overview', dur: 3.8, pos: [8.3, 17.5, 16.0], look: [8.3, 0.4, 0.5], hideCeiling: true },
+];
+
+// ============================================================
+// Plan 2: Compact 2BHK Apartment Sample (~1,050 sq ft)
+// ============================================================
+const ROOMS_2BHK = [
+  { id: 'foyer_2', name: 'Entrance Foyer', shortName: 'Foyer', x1: 4.20, x2: 5.57, z1: -1.66, z2: -0.14, floor: 'vitrified', labelPos: [4.88, 0.3, -0.90] },
+  { id: 'living_2', name: 'Living & Dining Hall', shortName: 'Living & Dining', x1: 0.0, x2: 5.49, z1: 0.0, z2: 3.66, floor: 'vitrified', labelPos: [2.74, 0.3, 1.83] },
+  { id: 'deck_2', name: 'Balcony / Deck', shortName: 'Balcony', x1: 0.0, x2: 5.49, z1: 3.82, z2: 5.04, floor: 'deck_tile', openAir: true, labelPos: [2.74, 0.3, 4.43] },
+  { id: 'kitchen_2', name: 'Kitchen & Utility', shortName: 'Kitchen', x1: 0.0, x2: 3.05, z1: -2.43, z2: -0.14, floor: 'kitchen_tile', labelPos: [1.52, 0.3, -1.28] },
+  { id: 'passage_2', name: 'Passage', shortName: 'Passage', x1: 5.63, x2: 8.00, z1: 0.0, z2: 1.85, floor: 'vitrified', isSubSpace: true },
+  { id: 'toilet2_2', name: 'Common Toilet', shortName: 'Toilet-2', x1: 5.71, x2: 8.00, z1: -1.66, z2: -0.14, floor: 'bath_tile', labelPos: [6.85, 0.3, -0.90] },
+  { id: 'bed2_2', name: 'Bedroom-2 (Flex / Kids)', shortName: 'Bed-2 Flex', x1: 5.63, x2: 8.98, z1: 1.99, z2: 5.19, floor: 'wood', labelPos: [7.30, 0.3, 3.59] },
+  { id: 'master_2', name: 'Master Bedroom-1', shortName: 'Master Bed-1', x1: 8.14, x2: 11.80, z1: -1.52, z2: 1.99, floor: 'wood', labelPos: [9.97, 0.3, 0.24] },
+  { id: 'toilet1_2', name: 'Master Toilet', shortName: 'Toilet-1', x1: 9.51, x2: 11.80, z1: -3.18, z2: -1.66, floor: 'bath_tile', labelPos: [10.65, 0.3, -2.42] },
+];
+
+const WALLS_2BHK = [
+  // Exterior West wall
+  { id: 'w2_west', axis: 'z', x1: -0.17, x2: 0.0, s1: -2.60, s2: 3.82, exterior: true, openings: [{ s1: -1.75, s2: -0.65, y1: WINDOW_SILL + 0.15, y2: WINDOW_TOP, type: 'window' }] },
+  // Kitchen North wall
+  { id: 'w2_k_north', axis: 'x', z1: -2.60, z2: -2.43, s1: -0.17, s2: 3.20, exterior: true, openings: [{ s1: 0.85, s2: 2.05, y1: WINDOW_SILL + 0.15, y2: WINDOW_TOP, type: 'window' }] },
+  { id: 'w2_k_east', axis: 'z', x1: 3.05, x2: 3.20, s1: -2.60, s2: -0.14, exterior: true, openings: [] },
+  // North Living / Kitchen / Foyer / Toilet-2 line
+  {
+    id: 'w2_liv_north', axis: 'x', z1: -0.14, z2: 0.0, s1: 0.0, s2: 8.14,
+    openings: [
+      { s1: 1.65, s2: 2.85, y1: 0, y2: DOOR_HEIGHT, type: 'arch' },
+      { s1: 4.30, s2: 5.45, y1: 0, y2: DOOR_HEIGHT + 0.1, type: 'arch' },
+      { s1: 5.95, s2: 6.75, y1: 0, y2: DOOR_HEIGHT, type: 'door', doorSwing: 'in_t2' },
+    ],
+  },
+  // Foyer walls
+  { id: 'w2_foyer_west', axis: 'z', x1: 4.06, x2: 4.20, s1: -1.83, s2: -0.14, exterior: true, openings: [{ s1: -1.42, s2: -0.45, y1: 0, y2: DOOR_HEIGHT, type: 'door', isMainDoor: true }] },
+  { id: 'w2_foyer_north', axis: 'x', z1: -1.83, z2: -1.66, s1: 4.06, s2: 5.71, exterior: true, openings: [] },
+  { id: 'w2_foyer_east', axis: 'z', x1: 5.57, x2: 5.71, s1: -1.83, s2: -0.14, openings: [] },
+  // Common Toilet-2 North & Master West partition
+  { id: 'w2_t2_north', axis: 'x', z1: -1.83, z2: -1.66, s1: 5.71, s2: 9.51, exterior: true, openings: [{ s1: 6.50, s2: 7.20, y1: 1.65, y2: 2.20, type: 'ventilator' }] },
+  { id: 'w2_master_west', axis: 'z', x1: 8.00, x2: 8.14, s1: -1.83, s2: 1.99, openings: [{ s1: 0.45, s2: 1.35, y1: 0, y2: DOOR_HEIGHT, type: 'door' }] },
+  // Living -> Passage opening
+  { id: 'w2_liv_east', axis: 'z', x1: 5.49, x2: 5.63, s1: 0.0, s2: 5.36, openings: [{ s1: 0.25, s2: 1.55, y1: 0, y2: DOOR_HEIGHT + 0.1, type: 'arch' }] },
+  // Living -> Balcony sliding glass doors
+  { id: 'w2_liv_deck', axis: 'x', z1: 3.66, z2: 3.82, s1: 0.0, s2: 5.49, openings: [{ s1: 0.20, s2: 5.30, y1: 0, y2: WINDOW_TOP, type: 'sliding_deck' }] },
+  // Master Bed-1 & Master Toilet
+  { id: 'w2_t1_west', axis: 'z', x1: 9.37, x2: 9.51, s1: -3.35, s2: -1.52, exterior: true, openings: [] },
+  { id: 'w2_master_north', axis: 'x', z1: -1.66, z2: -1.52, s1: 8.14, s2: 11.97, openings: [{ s1: 9.95, s2: 10.75, y1: 0, y2: DOOR_HEIGHT, type: 'door' }] },
+  { id: 'w2_t1_north', axis: 'x', z1: -3.35, z2: -3.18, s1: 9.37, s2: 11.97, exterior: true, openings: [{ s1: 10.30, s2: 11.00, y1: 1.65, y2: 2.20, type: 'ventilator' }] },
+  { id: 'w2_master_east', axis: 'z', x1: 11.80, x2: 11.97, s1: -3.35, s2: 2.13, exterior: true, openings: [{ s1: -0.45, s2: 1.15, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' }] },
+  // Bed-2 (Flex) North, East, South
+  { id: 'w2_bed2_north', axis: 'x', z1: 1.85, z2: 1.99, s1: 5.63, s2: 11.97, openings: [{ s1: 5.85, s2: 6.69, y1: 0, y2: DOOR_HEIGHT, type: 'door' }] },
+  { id: 'w2_bed2_east', axis: 'z', x1: 8.98, x2: 9.15, s1: 1.85, s2: 5.36, exterior: true, openings: [] },
+  { id: 'w2_bed2_south', axis: 'x', z1: 5.19, z2: 5.36, s1: 5.49, s2: 9.15, exterior: true, openings: [{ s1: 6.45, s2: 8.15, y1: WINDOW_SILL, y2: WINDOW_TOP, type: 'window' }] },
+];
+
+export const FLOOR_PLANS = {
+  '3bhk_unit02': {
+    id: '3bhk_unit02',
+    name: '3BHK · Building 07, Tower 17, Unit 02',
+    shortName: '3BHK Unit 02',
+    sqft: '1,650 sq ft',
+    rooms: ROOMS,
+    shafts: SHAFTS,
+    entranceLanding: ENTRANCE_LANDING,
+    walls: WALLS,
+    kitchenCounters: KITCHEN_COUNTERS,
+    bounds: APT_BOUNDS,
+    roomPresets: ROOM_PRESETS,
+    tourWaypoints: TOUR_WAYPOINTS,
+    fpsSpawn: [7.60, EYE_HEIGHT, -1.05],
+    fpsYaw: Math.PI,
+    deckRail: { southX1: 3.747, southX2: 10.884, southZ: 5.48, eastX: 10.88, eastZ1: 4.133, eastZ2: 5.505 },
+    rug: { x: 8.65, z: 1.85, w: 2.75, d: 2.05 },
+    diningLight: [5.55, 2.05],
+    walkIn: { x1: 12.212, x2: 13.787, z1: -4.692, z2: -2.812 },
+    kitchenSpecs: {
+      upperCab: { x: 5.24, y: 1.88, z: -1.34, w: 0.36, h: 0.72, d: 2.32 },
+      stove: { x: 5.10, z: -1.32 },
+      sink: { x: 1.82, z: -0.72 },
+    },
+    toilets: [
+      { wc: [1.42, 0.36, 0], sink: [1.98, 1.32, Math.PI], shower: [0.92, 0.78] },
+      { wc: [15.10, -4.30, 0], sink: [14.55, -3.18, Math.PI], shower: [15.72, -3.80] },
+      { wc: [10.65, -1.35, 0], sink: [10.08, -0.40, Math.PI], shower: [10.42, -0.92] },
+    ],
+    eveningLightPoints: [
+      { pos: [5.55, CEILING_HEIGHT - 0.15, 2.05], int: 4.5, dist: 9 },
+      { pos: [8.65, CEILING_HEIGHT - 0.15, 1.95], int: 5.5, dist: 10 },
+      { pos: [7.60, CEILING_HEIGHT - 0.15, -0.95], int: 2.5, dist: 5 },
+      { pos: [3.45, CEILING_HEIGHT - 0.15, -1.35], int: 3.5, dist: 6 },
+      { pos: [14.35, CEILING_HEIGHT - 0.15, -0.82], int: 4.2, dist: 8 },
+      { pos: [1.80, CEILING_HEIGHT - 0.15, 3.55], int: 4.0, dist: 8 },
+      { pos: [12.85, CEILING_HEIGHT - 0.15, 3.12], int: 4.0, dist: 8 },
+    ],
+    roomPills: [
+      { key: 'full', label: 'Full Flat' },
+      { key: 'foyer', label: "Foyer (4'11\"×5'6\")" },
+      { key: 'living', label: "Living & Dining (23'5\"×13'0\")" },
+      { key: 'deck', label: "Deck (23'5\"×4'6\")" },
+      { key: 'kitchen', label: 'Kitchen & Utility' },
+      { key: 'bedroom2', label: "Master Bed-2 (14'3\"×13'0\")" },
+      { key: 'bedroom1', label: "Kids' Bed-1 (11'10\"×12'6\")" },
+      { key: 'bedroom3', label: "Flex Bed-3 (12'0\"×12'0\")" },
+    ],
+  },
+
+  '2bhk_compact': {
+    id: '2bhk_compact',
+    name: '2BHK Compact Apartment Sample',
+    shortName: '2BHK Compact',
+    sqft: '1,050 sq ft',
+    rooms: ROOMS_2BHK,
+    shafts: [{ id: 'shaft2_t', x1: 3.20, x2: 4.06, z1: -1.66, z2: -0.14 }],
+    entranceLanding: { x1: 3.20, x2: 4.06, z1: -1.66, z2: -0.14 },
+    walls: WALLS_2BHK,
+    kitchenCounters: [
+      { id: 'k2_north', x1: 0.0, x2: 2.35, z1: -2.43, z2: -1.83, h: 0.85 },
+      { id: 'k2_west', x1: 0.0, x2: 0.60, z1: -1.83, z2: -0.14, h: 0.85 },
+    ],
+    bounds: { minX: -0.25, maxX: 12.05, minZ: -3.40, maxZ: 5.45, centerX: 5.90, centerZ: 1.05 },
+    roomPresets: {
+      full: { pos: [5.90, 15.2, 13.5], target: [5.90, 0.4, 1.0] },
+      living_2: { pos: [2.75, 7.6, 7.4], target: [2.75, 0.6, 1.85] },
+      deck_2: { pos: [0.8, 3.4, 7.8], target: [2.9, 0.7, 4.4] },
+      kitchen_2: { pos: [1.8, 5.4, 1.6], target: [1.5, 0.7, -1.2] },
+      master_2: { pos: [9.9, 6.8, 5.0], target: [9.95, 0.6, 0.2] },
+      bed2_2: { pos: [7.3, 6.8, 8.2], target: [7.3, 0.6, 3.55] },
+    },
+    tourWaypoints: [
+      { stage: '2BHK Entrance Foyer', dur: 2.5, pos: [4.88, EYE_HEIGHT, -1.05], look: [4.88, 1.35, 1.9] },
+      { stage: 'Living & Dining Hall', dur: 3.4, pos: [4.65, EYE_HEIGHT, 0.85], look: [1.65, 1.0, 2.2] },
+      { stage: 'Compact Balcony', dur: 3.0, pos: [2.8, EYE_HEIGHT, 4.42], look: [1.2, 1.0, 4.42] },
+      { stage: 'Master Bedroom-1', dur: 3.6, pos: [8.5, EYE_HEIGHT, 1.2], look: [10.7, 0.85, 0.2] },
+      { stage: 'Flex Bed-2 — Murphy & Study', dur: 3.8, pos: [6.2, EYE_HEIGHT, 2.6], look: [8.2, 0.9, 3.8] },
+      { stage: '2BHK Dollhouse Overview', dur: 3.2, pos: [5.90, 15.2, 13.5], look: [5.90, 0.4, 1.0], hideCeiling: true },
+    ],
+    fpsSpawn: [4.88, EYE_HEIGHT, -0.95],
+    fpsYaw: Math.PI,
+    deckRail: { southX1: 0.0, southX2: 5.49, southZ: 5.02, eastX: 5.49, eastZ1: 3.82, eastZ2: 5.04 },
+    rug: { x: 2.75, z: 1.85, w: 2.35, d: 1.75 },
+    diningLight: [1.35, 1.05],
+    walkIn: null,
+    kitchenSpecs: {
+      upperCab: { x: 1.18, y: 1.88, z: -2.25, w: 2.15, h: 0.72, d: 0.36 },
+      stove: { x: 1.45, z: -2.12 },
+      sink: { x: 0.32, z: -0.95 },
+    },
+    toilets: [
+      { wc: [7.0, -1.25, 0], sink: [6.25, -0.42, Math.PI], shower: [7.48, -0.90] },
+      { wc: [10.75, -2.82, 0], sink: [9.95, -1.94, Math.PI], shower: [11.25, -2.42] },
+    ],
+    eveningLightPoints: [
+      { pos: [2.75, CEILING_HEIGHT - 0.15, 1.85], int: 5.0, dist: 9 },
+      { pos: [1.55, CEILING_HEIGHT - 0.15, -1.28], int: 3.2, dist: 6 },
+      { pos: [9.95, CEILING_HEIGHT - 0.15, 0.25], int: 4.2, dist: 8 },
+      { pos: [7.30, CEILING_HEIGHT - 0.15, 3.60], int: 3.8, dist: 8 },
+    ],
+    roomPills: [
+      { key: 'full', label: 'Full 2BHK' },
+      { key: 'living_2', label: "Living & Dining (18'0\"×12'0\")" },
+      { key: 'deck_2', label: "Balcony (18'0\"×4'0\")" },
+      { key: 'kitchen_2', label: "Kitchen (10'0\"×7'6\")" },
+      { key: 'master_2', label: "Master Bed-1 (12'0\"×11'6\")" },
+      { key: 'bed2_2', label: "Flex Bed-2 (11'0\"×10'6\")" },
+    ],
+  },
+};
+
+export function getRoomById(id, plan = FLOOR_PLANS['3bhk_unit02']) {
+  return plan.rooms.find((r) => r.id === id) || null;
+}
+
+export function findRoomAt(x, z, plan = FLOOR_PLANS['3bhk_unit02']) {
+  for (const r of plan.rooms) {
+    if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return r;
+  }
+  return null;
+}
+
+/**
+ * Generates solid AABB wall colliders for FPS movement for any floor plan.
+ */
+export function buildWallColliders(plan = FLOOR_PLANS['3bhk_unit02']) {
+  const colliders = [];
+  for (const w of plan.walls) {
+    const passable = (w.openings || [])
+      .filter((o) => o.y1 < 0.25 && (o.type === 'door' || o.type === 'arch' || o.type === 'sliding_deck'))
+      .sort((a, b) => a.s1 - b.s1);
+
+    let cursor = w.s1;
+    const pushSeg = (a, b) => {
+      if (b - a < 0.04) return;
+      if (w.axis === 'x') colliders.push({ minX: a, maxX: b, minZ: w.z1, maxZ: w.z2, id: w.id });
+      else colliders.push({ minX: w.x1, maxX: w.x2, minZ: a, maxZ: b, id: w.id });
+    };
+
+    for (const o of passable) {
+      if (o.type === 'sliding_deck') {
+        const margin = Math.min(1.55, (o.s2 - o.s1) * 0.22);
+        pushSeg(cursor, o.s1 + margin);
+        cursor = o.s2 - margin;
+      } else {
+        pushSeg(cursor, o.s1 + 0.03);
+        cursor = Math.max(cursor, o.s2 - 0.03);
+      }
+    }
+    pushSeg(cursor, w.s2);
+  }
+
+  if (plan.deckRail) {
+    const dr = plan.deckRail;
+    colliders.push({ minX: dr.southX1 - 0.1, maxX: dr.southX2 + 0.1, minZ: dr.southZ - 0.05, maxZ: dr.southZ + 0.18, id: 'deck_rail_south' });
+    colliders.push({ minX: dr.eastX - 0.05, maxX: dr.eastX + 0.16, minZ: dr.eastZ1 - 0.05, maxZ: dr.eastZ2 + 0.1, id: 'deck_rail_east' });
+  }
+  return colliders;
+}
+
+// ============================================================
+// Furniture Catalog (Exact Real-World Sizes + Stage 1–6 Mapping)
+// ============================================================
+export const FURNITURE_CATALOG = [
+  // ---- Living & Dining ----
+  { type: 'dining_table', name: '6-Seater Dining Table', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 5, w: cm(180), d: cm(90), h: cm(75), note: 'Warm oak top with chamfered solid legs.' },
+  { type: 'dining_chair', name: 'Dining Chair', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 5, w: cm(45), d: cm(45), h: cm(85), note: 'Upholstered seat with solid timber frame.' },
+  { type: 'sofa_3seater', name: '3-Seater Sofa (Convertible)', category: 'Smart Storage & Convertible', roomHint: 'Living & Dining', buildStage: 5, w: cm(210), d: cm(90), h: cm(85), openW: cm(210), openD: cm(155), openH: cm(45), convertible: true, clearanceFront: cm(100), note: 'Daytime 3-seater; pulls out to sleeper bed with 100 cm front zone.' },
+  { type: 'l_sectional_sofa', name: 'L-Shaped Sectional Sofa', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 5, w: cm(260), d: cm(165), h: cm(85), note: 'Generous entertainer sectional with chaise lounge.' },
+  { type: 'lounge_chair', name: 'Lounge Chair', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 5, w: cm(75), d: cm(75), h: cm(80), note: 'Sculpted accent armchair with angled oak legs.' },
+  { type: 'coffee_table', name: 'Center Coffee Table', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 6, w: cm(110), d: cm(60), h: cm(45), note: 'Low travertine/walnut table with open shelf.' },
+  { type: 'tv_console', name: 'TV Console + 65" Screen', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 4, w: cm(180), d: cm(40), h: cm(50), note: 'Fluted walnut media unit with wall-mounted TV.' },
+
+  // ---- Deck / Balcony ----
+  { type: 'outdoor_chair', name: 'Outdoor Lounge Chair', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 5, w: cm(65), d: cm(65), h: cm(80), note: 'Teak frame with weatherproof linen cushions.' },
+  { type: 'outdoor_side_table', name: 'Deck Side Table', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 6, w: cm(50), d: cm(50), h: cm(45), note: 'Compact slatted teak patio table.' },
+  { type: 'deck_swing_chair', name: 'Hanging Egg Swing Chair', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 5, w: cm(110), d: cm(90), h: cm(185), note: 'Rattan lounge swing on powder-coated steel arc stand.' },
+  { type: 'deck_bar_counter', name: 'Deck Bar Counter + 2 Stools', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 3, w: cm(160), d: cm(45), h: cm(105), note: 'Slim balcony entertaining counter with dual bar stools.' },
+  { type: 'railing_planter', name: 'Railing Planter Box', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 6, w: cm(120), d: cm(25), h: cm(30), note: 'Lush ornamental greens mounted along deck glass.' },
+
+  // ---- Kitchen & Utility (Stage 4 Appliances) ----
+  { type: 'refrigerator', name: 'Double-Door Refrigerator', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 4, w: cm(70), d: cm(70), h: cm(175), note: 'Brushed stainless steel finish.' },
+  { type: 'dishwasher', name: 'Built-In Dishwasher', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 4, w: cm(60), d: cm(60), h: cm(85), note: 'Quiet stainless under-counter dishwasher.' },
+  { type: 'washing_machine', name: 'Front-Load Washing Machine', category: 'Kitchen & Utility', roomHint: 'Utility', buildStage: 4, w: cm(60), d: cm(60), h: cm(85), note: 'Fits cleanly beneath utility ledge.' },
+
+  // ---- Bedroom-2 Master Suite ----
+  { type: 'hydraulic_king_bed', name: 'Hydraulic Lift-Up King Bed', category: 'Smart Storage & Convertible', roomHint: 'Master Bed-2', buildStage: 5, w: cm(180), d: cm(200), h: cm(50), openW: cm(180), openD: cm(200), openH: cm(145), convertible: true, note: 'Lifts at 45° on gas struts to reveal 4 segmented storage compartments.' },
+  { type: 'hydraulic_queen_bed', name: 'Hydraulic Storage Queen Bed', category: 'Smart Storage & Convertible', roomHint: 'Suite / Bed-1', buildStage: 5, w: cm(160), d: cm(200), h: cm(50), openW: cm(160), openD: cm(200), openH: cm(140), convertible: true, note: 'Queen lift-up hydraulic storage bed (160×200×50 cm).' },
+  { type: 'bedside_table', name: 'Bedside Table', category: 'Bedroom-2 Master Suite', roomHint: 'Master Bed-2', buildStage: 6, w: cm(50), d: cm(40), h: cm(50), note: 'Oak nightstand with warm table lamp.' },
+
+  // ---- Bedroom-1 Kids' Room & Study ----
+  { type: 'murphy_bed_single', name: 'Single Murphy Bed (Daughter)', category: 'Smart Storage & Convertible', roomHint: "Kids' Bed-1", buildStage: 5, w: cm(105), d: cm(40), h: cm(215), openW: cm(105), openD: cm(205), openH: cm(50), convertible: true, clearanceFront: cm(60), note: 'Wall-mounted folding bed: 105×40×215 closed → 105×205×50 open.' },
+  { type: 'college_desk', name: 'College Study Desk + Shelf', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Bed-1", buildStage: 5, w: cm(120), d: cm(60), h: cm(75), note: 'Window-side quiet study station with overhead wall bookshelves.' },
+  { type: 'l_study_desk', name: 'L-Shaped Study / WFH Desk', category: "Bedroom-1 Kids' Room", roomHint: 'Study / Bed-1', buildStage: 5, w: cm(140), d: cm(110), h: cm(75), note: '140×60 cm primary wing with L-return side station & dual monitor setup.' },
+  { type: 'study_chair', name: 'Ergonomic Study Chair', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Bed-1", buildStage: 5, w: cm(48), d: cm(48), h: cm(85), note: 'Compact swivel study chair.' },
+  { type: 'loft_bed_son', name: 'Mid-Sleeper Loft Bed (Son)', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Bed-1", buildStage: 5, w: cm(100), d: cm(200), h: cm(150), note: 'Integrated pull-out drawers, toy/book cubbies & ladder.' },
+  { type: 'homework_desk', name: 'Compact Homework Desk', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Bed-1", buildStage: 5, w: cm(100), d: cm(55), h: cm(75), note: 'Tucks directly beneath the mid-sleeper loft bed.' },
+  { type: 'kids_play_corner', name: 'Kids Play Mat & Toy Cubbies', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Room", buildStage: 6, w: cm(110), d: cm(70), h: cm(75), note: 'Colorful toy storage unit paired with soft activity mat.' },
+  { type: 'bookshelf_divider', name: 'Two-Sided Bookshelf Divider', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Bed-1", buildStage: 3, w: cm(35), d: cm(120), h: cm(150), note: 'Open shelving separating teen & kid zones without blocking light.' },
+  { type: 'privacy_curtain', name: 'Retractable Privacy Curtain', category: 'Smart Storage & Convertible', roomHint: "Kids' Bed-1", buildStage: 6, w: cm(14), d: cm(240), h: cm(270), openW: cm(14), openD: cm(240), openH: cm(270), convertible: true, note: 'Ceiling-tracked acoustic-weave divider sliding open/closed.' },
+  { type: 'split_wardrobe', name: 'Split Sliding Wardrobe (50/50)', category: "Bedroom-1 Kids' Room", roomHint: "Kids' Bed-1", buildStage: 3, w: cm(210), d: cm(60), h: cm(210), note: 'Shared wall storage with lockable drawers on 17yo side.' },
+
+  // ---- Bedroom-3 Guest / Flex Study ----
+  { type: 'murphy_bed_queen', name: 'Queen Murphy Bed (Guest)', category: 'Smart Storage & Convertible', roomHint: 'Flex Bed-3', buildStage: 5, w: cm(165), d: cm(40), h: cm(215), openW: cm(165), openD: cm(205), openH: cm(50), convertible: true, clearanceFront: cm(60), note: 'Wall cabinet 165×40×215 closed → 165×205×50 open bed.' },
+  { type: 'sofa_cum_bed', name: 'Convertible Sofa-Cum-Bed', category: 'Smart Storage & Convertible', roomHint: 'Flex Bed-3', buildStage: 5, w: cm(190), d: cm(90), h: cm(85), openW: cm(190), openD: cm(155), openH: cm(45), convertible: true, clearanceFront: cm(100), note: 'Pulls out from 90 cm to 155 cm bed with under-seat storage.' },
+  { type: 'drop_leaf_table', name: 'Drop-Leaf Study / Dining Table', category: 'Smart Storage & Convertible', roomHint: 'Flex Bed-3', buildStage: 3, w: cm(120), d: cm(15), h: cm(75), openW: cm(120), openD: cm(80), openH: cm(75), convertible: true, clearanceFront: cm(55), note: 'Folds flat to 15 cm wall strip; opens to 120×80×75 with nesting stools.' },
+];
+
+export function getCatalogItem(type) {
+  return FURNITURE_CATALOG.find((c) => c.type === type) || null;
+}
+
+/**
+ * Returns active local dimensions honoring custom overrides & convertible animation.
+ */
+export function getEffectiveDims(itemState) {
+  const spec = getCatalogItem(itemState.type);
+  if (!spec) return { w: 0.6, d: 0.6, h: 0.6 };
+
+  const sx = itemState.customW ? itemState.customW / spec.w : 1;
+  const sz = itemState.customD ? itemState.customD / spec.d : 1;
+  const sy = itemState.customH ? itemState.customH / spec.h : 1;
+
+  const t = itemState.animProgress ?? (itemState.isOpen ? 1 : 0);
+  if (!spec.convertible) {
+    return { w: spec.w * sx, d: spec.d * sz, h: spec.h * sy };
+  }
+  if (itemState.type === 'hydraulic_king_bed' || itemState.type === 'hydraulic_queen_bed') {
+    return { w: spec.w * sx, d: spec.d * sz, h: (spec.h + (spec.openH - spec.h) * t) * sy };
+  }
+  if (itemState.type === 'privacy_curtain') {
+    return { w: spec.w * sx, d: (cm(38) + (spec.d - cm(38)) * t) * sz, h: spec.h * sy };
+  }
+  return {
+    w: (spec.w + (spec.openW - spec.w) * t) * sx,
+    d: (spec.d + (spec.openD - spec.d) * t) * sz,
+    h: (spec.h + (spec.openH - spec.h) * t) * sy,
+  };
+}
+
+export function getItemWorldAABB(itemState) {
+  const spec = getCatalogItem(itemState.type);
+  const dims = getEffectiveDims(itemState);
+  const sz = spec && itemState.customD ? itemState.customD / spec.d : 1;
+  const closedD = (spec ? spec.d : dims.d) * sz;
+
+  let localOffsetZ = 0;
+  if (
+    spec && spec.convertible &&
+    itemState.type !== 'hydraulic_king_bed' &&
+    itemState.type !== 'hydraulic_queen_bed' &&
+    itemState.type !== 'privacy_curtain'
+  ) {
+    localOffsetZ = (dims.d - closedD) / 2;
+  }
+
+  const cos = Math.cos(itemState.rotY || 0);
+  const sin = Math.sin(itemState.rotY || 0);
+  const cx = itemState.x + localOffsetZ * sin;
+  const cz = itemState.z + localOffsetZ * cos;
+
+  const halfW = (Math.abs(cos) * dims.w + Math.abs(sin) * dims.d) / 2;
+  const halfD = (Math.abs(sin) * dims.w + Math.abs(cos) * dims.d) / 2;
+
+  return { minX: cx - halfW, maxX: cx + halfW, minZ: cz - halfD, maxZ: cz + halfD, minY: 0, maxY: dims.h, cx, cz, dims };
+}
+
+// ============================================================
+// Default Furniture (Sample 1 — Smart Space-Saver Family 3BHK)
+// ============================================================
+export const DEFAULT_FURNITURE = [
+  // Living & Dining
+  { id: 'f_dining_tbl', type: 'dining_table', room: 'living', x: 5.55, z: 2.05, rotY: 0 },
+  { id: 'f_dchair_1', type: 'dining_chair', room: 'living', x: 5.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
+  { id: 'f_dchair_2', type: 'dining_chair', room: 'living', x: 5.55, z: 1.46, rotY: 0, parentGroup: 'dining' },
+  { id: 'f_dchair_3', type: 'dining_chair', room: 'living', x: 6.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
+  { id: 'f_dchair_4', type: 'dining_chair', room: 'living', x: 5.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'f_dchair_5', type: 'dining_chair', room: 'living', x: 5.55, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'f_dchair_6', type: 'dining_chair', room: 'living', x: 6.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'f_sofa_living', type: 'sofa_3seater', room: 'living', x: 8.65, z: 0.56, rotY: 0, isOpen: false, label: 'Living 3-Seater Sofa-Bed' },
+  { id: 'f_coffee_tbl', type: 'coffee_table', room: 'living', x: 8.65, z: 1.72, rotY: 0 },
+  { id: 'f_lounge_1', type: 'lounge_chair', room: 'living', x: 7.38, z: 1.85, rotY: Math.PI * 0.48 },
+  { id: 'f_lounge_2', type: 'lounge_chair', room: 'living', x: 9.95, z: 1.85, rotY: -Math.PI * 0.48 },
+  { id: 'f_tv_console', type: 'tv_console', room: 'living', x: 8.65, z: 3.45, rotY: Math.PI },
+
+  // Deck
+  { id: 'f_deck_ch1', type: 'outdoor_chair', room: 'deck', x: 6.10, z: 4.80, rotY: Math.PI * 0.35 },
+  { id: 'f_deck_tbl', type: 'outdoor_side_table', room: 'deck', x: 6.95, z: 4.85, rotY: 0 },
+  { id: 'f_deck_ch2', type: 'outdoor_chair', room: 'deck', x: 7.80, z: 4.80, rotY: -Math.PI * 0.35 },
+  { id: 'f_planter_1', type: 'railing_planter', room: 'deck', x: 4.65, z: 5.34, rotY: 0 },
+  { id: 'f_planter_2', type: 'railing_planter', room: 'deck', x: 9.05, z: 5.34, rotY: 0 },
+  { id: 'f_planter_3', type: 'railing_planter', room: 'deck', x: 10.22, z: 5.34, rotY: 0 },
+
+  // Kitchen & Utility (Fridge, Dishwasher, Washing Machine)
+  { id: 'f_fridge', type: 'refrigerator', room: 'kitchen', x: 3.25, z: -0.52, rotY: Math.PI },
+  { id: 'f_dishwasher', type: 'dishwasher', room: 'kitchen', x: 2.50, z: -0.52, rotY: Math.PI },
+  { id: 'f_washer', type: 'washing_machine', room: 'utility', x: 0.96, z: -2.20, rotY: 0 },
+
+  // Master Suite Bed-2
+  { id: 'f_master_bed', type: 'hydraulic_king_bed', room: 'bedroom2', x: 15.50, z: -0.82, rotY: -Math.PI / 2, isOpen: false, label: 'Master Hydraulic King Bed' },
+  { id: 'f_master_ns1', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: -2.02, rotY: -Math.PI / 2 },
+  { id: 'f_master_ns2', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: 0.38, rotY: -Math.PI / 2 },
+
+  // Combined Kids' Bedroom-1
+  { id: 'f_wardrobe_b1', type: 'split_wardrobe', room: 'bedroom1', x: 1.26, z: 2.00, rotY: 0, label: 'Split Wardrobe (50/50)' },
+  { id: 'f_murphy_b1', type: 'murphy_bed_single', room: 'bedroom1', x: 0.21, z: 3.20, rotY: Math.PI / 2, isOpen: false, label: "Daughter's Murphy Bed" },
+  { id: 'f_college_desk', type: 'college_desk', room: 'bedroom1', x: 0.80, z: 5.19, rotY: Math.PI },
+  { id: 'f_study_chair', type: 'study_chair', room: 'bedroom1', x: 0.80, z: 4.55, rotY: 0, parentGroup: 'college_desk' },
+  { id: 'f_loft_son', type: 'loft_bed_son', room: 'bedroom1', x: 3.08, z: 4.15, rotY: 0, label: "Son's Mid-Sleeper Loft" },
+  { id: 'f_hw_desk', type: 'homework_desk', room: 'bedroom1', x: 3.08, z: 4.15, rotY: -Math.PI / 2, parentGroup: 'loft_bed_son' },
+  { id: 'f_divider_b1', type: 'bookshelf_divider', room: 'bedroom1', x: 2.00, z: 4.82, rotY: 0 },
+  { id: 'f_curtain_b1', type: 'privacy_curtain', room: 'bedroom1', x: 2.00, z: 3.55, rotY: 0, isOpen: true, label: 'Kids Privacy Curtain' },
+
+  // Flex Bedroom-3
+  { id: 'f_murphy_b3', type: 'murphy_bed_queen', room: 'bedroom3', x: 14.47, z: 3.55, rotY: -Math.PI / 2, isOpen: false, label: 'Bed-3 Queen Murphy Bed' },
+  { id: 'f_sofabed_b3', type: 'sofa_cum_bed', room: 'bedroom3', x: 13.38, z: 1.75, rotY: 0, isOpen: false, label: 'Bed-3 Sofa-Cum-Bed' },
+  { id: 'f_dropleaf_b3', type: 'drop_leaf_table', room: 'bedroom3', x: 11.11, z: 3.30, rotY: Math.PI / 2, isOpen: false, label: 'Drop-Leaf Study Table' },
+];
+
+// Helpers to build alternate full-flat samples cleanly from DEFAULT_FURNITURE
+const cloneItems = (list) => list.map((x) => ({ ...x }));
+const withoutRooms = (list, roomIds) => list.filter((x) => !roomIds.includes(x.room));
+
+const BED1_TEEN_SUITE = [
+  { id: 's2_b1_wardrobe', type: 'split_wardrobe', room: 'bedroom1', x: 1.26, z: 2.00, rotY: 0, label: "Daughter's Wardrobe" },
+  { id: 's2_b1_bed', type: 'hydraulic_queen_bed', room: 'bedroom1', x: 1.05, z: 3.85, rotY: Math.PI / 2, isOpen: false, label: "Daughter's Hydraulic Queen Bed" },
+  { id: 's2_b1_ns', type: 'bedside_table', room: 'bedroom1', x: 0.28, z: 2.75, rotY: Math.PI / 2 },
+  { id: 's2_b1_desk', type: 'l_study_desk', room: 'bedroom1', x: 2.86, z: 4.92, rotY: Math.PI, label: 'L-Shaped Study Desk (140×60)' },
+  { id: 's2_b1_chair', type: 'study_chair', room: 'bedroom1', x: 2.72, z: 4.18, rotY: 0, parentGroup: 's2_desk' },
+];
+
+const BED3_SON_ROOM = [
+  { id: 's2_b3_sofabed', type: 'sofa_cum_bed', room: 'bedroom3', x: 13.38, z: 1.75, rotY: 0, isOpen: false, label: "Son's Convertible Sofa-Cum-Bed" },
+  { id: 's2_b3_play', type: 'kids_play_corner', room: 'bedroom3', x: 13.75, z: 4.35, rotY: Math.PI, label: 'Play & Toy Corner' },
+  { id: 's2_b3_desk', type: 'college_desk', room: 'bedroom3', x: 11.75, z: 4.55, rotY: Math.PI, label: "Son's Study Station" },
+  { id: 's2_b3_chair', type: 'study_chair', room: 'bedroom3', x: 11.75, z: 3.92, rotY: 0, parentGroup: 's2_b3_desk' },
+  { id: 's2_b3_wardrobe', type: 'split_wardrobe', room: 'bedroom3', x: 14.36, z: 3.25, rotY: -Math.PI / 2, label: "Son's Wardrobe" },
+];
+
+const BED3_WFH_OFFICE = [
+  { id: 's3_b3_murphy', type: 'murphy_bed_queen', room: 'bedroom3', x: 14.47, z: 3.55, rotY: -Math.PI / 2, isOpen: false, label: 'WFH Guest Murphy Bed' },
+  { id: 's3_b3_dropleaf', type: 'drop_leaf_table', room: 'bedroom3', x: 11.11, z: 3.15, rotY: Math.PI / 2, isOpen: true, label: 'Wall-Drop Study Desk' },
+  { id: 's3_b3_exec', type: 'l_study_desk', room: 'bedroom3', x: 13.10, z: 1.92, rotY: 0, label: 'Executive L-Desk' },
+  { id: 's3_b3_ch1', type: 'study_chair', room: 'bedroom3', x: 13.05, z: 2.68, rotY: Math.PI },
+  { id: 's3_b3_ch2', type: 'study_chair', room: 'bedroom3', x: 11.88, z: 3.15, rotY: -Math.PI / 2 },
+];
+
+const LIVING_ENTERTAINER = [
+  { id: 's3_dining_tbl', type: 'dining_table', room: 'living', x: 5.55, z: 2.05, rotY: 0 },
+  { id: 's3_dc1', type: 'dining_chair', room: 'living', x: 5.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
+  { id: 's3_dc2', type: 'dining_chair', room: 'living', x: 5.55, z: 1.46, rotY: 0, parentGroup: 'dining' },
+  { id: 's3_dc3', type: 'dining_chair', room: 'living', x: 6.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
+  { id: 's3_dc4', type: 'dining_chair', room: 'living', x: 5.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 's3_dc5', type: 'dining_chair', room: 'living', x: 5.55, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 's3_dc6', type: 'dining_chair', room: 'living', x: 6.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 's3_sectional', type: 'l_sectional_sofa', room: 'living', x: 8.72, z: 0.96, rotY: 0, label: 'L-Shaped Sectional (260×165)' },
+  { id: 's3_coffee', type: 'coffee_table', room: 'living', x: 8.65, z: 2.15, rotY: 0 },
+  { id: 's3_tv', type: 'tv_console', room: 'living', x: 8.65, z: 3.48, rotY: Math.PI },
+];
+
+const DECK_GREEN_LOUNGE = [
+  { id: 's3_swing', type: 'deck_swing_chair', room: 'deck', x: 5.45, z: 4.78, rotY: Math.PI * 0.25, label: 'Green Lounge Swing Chair' },
+  { id: 's3_bar', type: 'deck_bar_counter', room: 'deck', x: 8.20, z: 5.05, rotY: Math.PI, label: 'Deck Bar Counter + Stools' },
+  { id: 's3_p1', type: 'railing_planter', room: 'deck', x: 4.45, z: 5.34, rotY: 0 },
+  { id: 's3_p2', type: 'railing_planter', room: 'deck', x: 6.75, z: 5.34, rotY: 0 },
+  { id: 's3_p3', type: 'railing_planter', room: 'deck', x: 9.75, z: 5.34, rotY: 0 },
+];
+
+const SAMPLE_4_2BHK_ITEMS = [
+  // Living & Dining (0..5.49, 0..3.66)
+  { id: 'b2_dining', type: 'dining_table', room: 'living_2', x: 1.35, z: 1.05, rotY: 0 },
+  { id: 'b2_dc1', type: 'dining_chair', room: 'living_2', x: 0.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
+  { id: 'b2_dc2', type: 'dining_chair', room: 'living_2', x: 1.35, z: 0.48, rotY: 0, parentGroup: 'dining' },
+  { id: 'b2_dc3', type: 'dining_chair', room: 'living_2', x: 1.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
+  { id: 'b2_dc4', type: 'dining_chair', room: 'living_2', x: 0.85, z: 1.62, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'b2_dc5', type: 'dining_chair', room: 'living_2', x: 1.85, z: 1.62, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'b2_sofa', type: 'sofa_3seater', room: 'living_2', x: 3.85, z: 0.56, rotY: 0, isOpen: false },
+  { id: 'b2_coffee', type: 'coffee_table', room: 'living_2', x: 3.85, z: 1.68, rotY: 0 },
+  { id: 'b2_lounge', type: 'lounge_chair', room: 'living_2', x: 2.55, z: 2.35, rotY: Math.PI * 0.45 },
+  { id: 'b2_tv', type: 'tv_console', room: 'living_2', x: 3.85, z: 3.22, rotY: Math.PI },
+  // Balcony
+  { id: 'b2_out1', type: 'outdoor_chair', room: 'deck_2', x: 1.85, z: 4.42, rotY: Math.PI * 0.35 },
+  { id: 'b2_outtbl', type: 'outdoor_side_table', room: 'deck_2', x: 2.75, z: 4.45, rotY: 0 },
+  { id: 'b2_out2', type: 'outdoor_chair', room: 'deck_2', x: 3.65, z: 4.42, rotY: -Math.PI * 0.35 },
+  { id: 'b2_pl1', type: 'railing_planter', room: 'deck_2', x: 0.90, z: 4.86, rotY: 0 },
+  { id: 'b2_pl2', type: 'railing_planter', room: 'deck_2', x: 4.55, z: 4.86, rotY: 0 },
+  // Kitchen
+  { id: 'b2_fridge', type: 'refrigerator', room: 'kitchen_2', x: 2.65, z: -2.02, rotY: 0 },
+  { id: 'b2_dish', type: 'dishwasher', room: 'kitchen_2', x: 0.92, z: -0.52, rotY: Math.PI },
+  { id: 'b2_wash', type: 'washing_machine', room: 'kitchen_2', x: 0.38, z: -1.62, rotY: Math.PI / 2 },
+  // Master Bed-1
+  { id: 'b2_master_bed', type: 'hydraulic_queen_bed', room: 'master_2', x: 10.72, z: 0.32, rotY: -Math.PI / 2, isOpen: false },
+  { id: 'b2_master_ns1', type: 'bedside_table', room: 'master_2', x: 11.52, z: -0.78, rotY: -Math.PI / 2 },
+  { id: 'b2_master_ns2', type: 'bedside_table', room: 'master_2', x: 11.52, z: 1.42, rotY: -Math.PI / 2 },
+  // Flex Bed-2
+  { id: 'b2_murphy', type: 'murphy_bed_queen', room: 'bed2_2', x: 8.76, z: 3.65, rotY: -Math.PI / 2, isOpen: false },
+  { id: 'b2_dropleaf', type: 'drop_leaf_table', room: 'bed2_2', x: 5.72, z: 3.85, rotY: Math.PI / 2, isOpen: false },
+  { id: 'b2_ward', type: 'split_wardrobe', room: 'bed2_2', x: 7.35, z: 2.30, rotY: 0 },
+];
+
+// ============================================================
+// Sample Designs Gallery (4 Complete Built-In Editable Presets)
+// ============================================================
+export const SAMPLE_PRESETS = [
+  {
+    id: 'sample_1_family_3bhk',
+    name: 'Sample 1 — Smart Space-Saver Family 3BHK',
+    badge: 'Default · 3BHK',
+    sqft: '1,650 sq ft',
+    planId: '3bhk_unit02',
+    description: "Tower 17 Unit 02 with combined kids' Bedroom-1 (17yo Murphy bed + 8yo loft + bookshelf/curtain divider), Guest Sofa-Cum-Bed in Bed-3, Fridge, Dishwasher & Washer.",
+    items: cloneItems(DEFAULT_FURNITURE),
+  },
+  {
+    id: 'sample_2_separate_kids',
+    name: "Sample 2 — Separate Kids' Suites + Guest Hybrid",
+    badge: 'Hybrid · 3BHK',
+    sqft: '1,650 sq ft',
+    planId: '3bhk_unit02',
+    description: '17yo daughter gets Bedroom-1 with Hydraulic Queen Bed (160×200) + L-shaped study desk (140×60). 8yo son moves to Bed-3 with Convertible Sofa-Cum-Bed + play corner.',
+    items: [
+      ...withoutRooms(cloneItems(DEFAULT_FURNITURE), ['bedroom1', 'bedroom3']),
+      ...cloneItems(BED1_TEEN_SUITE),
+      ...cloneItems(BED3_SON_ROOM),
+    ],
+  },
+  {
+    id: 'sample_3_wfh_entertainer',
+    name: 'Sample 3 — WFH Executive + Entertainer 3BHK',
+    badge: 'Entertainer · 3BHK',
+    sqft: '1,650 sq ft',
+    planId: '3bhk_unit02',
+    description: 'Dual WFH office in Bed-3 with Queen Murphy bed + Wall-Drop desk, L-sectional sofa (260×165) in Living, and green lounge Deck with swing chair + bar counter.',
+    items: [
+      ...withoutRooms(cloneItems(DEFAULT_FURNITURE), ['bedroom3', 'living', 'deck']),
+      ...cloneItems(LIVING_ENTERTAINER),
+      ...cloneItems(DECK_GREEN_LOUNGE),
+      ...cloneItems(BED3_WFH_OFFICE),
+    ],
+  },
+  {
+    id: 'sample_4_compact_2bhk',
+    name: 'Sample 4 — Compact 2BHK Apartment Sample',
+    badge: '2BHK Floor Plan',
+    sqft: '1,050 sq ft',
+    planId: '2bhk_compact',
+    description: 'Second built-in floor plan (2BHK, ~1,050 sq ft) with Master Hydraulic Queen Bed, Flex Murphy Bed + Drop-Leaf desk, full appliances & Stage 1–6 build support.',
+    items: cloneItems(SAMPLE_4_2BHK_ITEMS),
+  },
+];
+
+// ============================================================
+// Room-Level Quick Presets ("Swap Room Sample")
+// ============================================================
+export const ROOM_PRESET_LIBRARY = {
+  bedroom1: [
+    {
+      id: 'b1_combined_kids',
+      name: "Combined Kids' Zoned Room",
+      items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom1'),
+    },
+    {
+      id: 'b1_teen_suite',
+      name: 'Teen Study Suite (Queen + L-Desk)',
+      items: BED1_TEEN_SUITE,
+    },
+  ],
+  bedroom3: [
+    {
+      id: 'b3_guest_flex',
+      name: 'Guest Murphy + Sofa-Cum-Bed',
+      items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom3'),
+    },
+    {
+      id: 'b3_son_play',
+      name: "Kids' Play & Convertible Room",
+      items: BED3_SON_ROOM,
+    },
+    {
+      id: 'b3_wfh_office',
+      name: 'Home Office + Murphy Bed',
+      items: BED3_WFH_OFFICE,
+    },
+  ],
+  living: [
+    {
+      id: 'liv_formal',
+      name: 'Formal Living (3-Seater + 2 Lounge)',
+      items: DEFAULT_FURNITURE.filter((x) => x.room === 'living'),
+    },
+    {
+      id: 'liv_family_l',
+      name: 'Family Lounge (L-Sectional 260×165)',
+      items: LIVING_ENTERTAINER,
+    },
+  ],
+  deck: [
+    {
+      id: 'deck_bistro',
+      name: 'Classic Bistro Pair',
+      items: DEFAULT_FURNITURE.filter((x) => x.room === 'deck'),
+    },
+    {
+      id: 'deck_green_bar',
+      name: 'Green Lounge + Swing & Bar',
+      items: DECK_GREEN_LOUNGE,
+    },
+  ],
+  bedroom2: [
+    {
+      id: 'b2_master_king',
+      name: 'Master King Hydraulic Suite',
+      items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom2'),
+    },
+    {
+      id: 'b2_master_lounge',
+      name: 'Master Suite + Reading Chair',
+      items: [
+        ...DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom2'),
+        { id: 'b2_read_ch', type: 'lounge_chair', room: 'bedroom2', x: 13.05, z: 0.25, rotY: Math.PI * 0.72 },
+      ],
+    },
+  ],
+  // 2BHK room swaps
+  bed2_2: [
+    {
+      id: 'b22_guest_office',
+      name: 'Guest Murphy + Drop-Leaf',
+      items: SAMPLE_4_2BHK_ITEMS.filter((x) => x.room === 'bed2_2'),
+    },
+    {
+      id: 'b22_kids_play',
+      name: "Kids' Sofa-Bed + Play Corner",
+      items: [
+        { id: 'b22_sb', type: 'sofa_cum_bed', room: 'bed2_2', x: 7.35, z: 2.45, rotY: 0, isOpen: false },
+        { id: 'b22_play', type: 'kids_play_corner', room: 'bed2_2', x: 8.10, z: 4.55, rotY: Math.PI },
+        { id: 'b22_dk', type: 'college_desk', room: 'bed2_2', x: 6.35, z: 4.78, rotY: Math.PI },
+      ],
+    },
+  ],
+  living_2: [
+    {
+      id: 'l2_classic',
+      name: 'Compact 3-Seater Living',
+      items: SAMPLE_4_2BHK_ITEMS.filter((x) => x.room === 'living_2'),
+    },
+    {
+      id: 'l2_sectional',
+      name: 'Cozy L-Sectional Lounge',
+      items: [
+        { id: 'l2s_din', type: 'dining_table', room: 'living_2', x: 1.35, z: 1.05, rotY: 0 },
+        { id: 'l2s_c1', type: 'dining_chair', room: 'living_2', x: 0.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
+        { id: 'l2s_c2', type: 'dining_chair', room: 'living_2', x: 1.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
+        { id: 'l2s_c3', type: 'dining_chair', room: 'living_2', x: 1.35, z: 1.62, rotY: Math.PI, parentGroup: 'dining' },
+        { id: 'l2s_sec', type: 'l_sectional_sofa', room: 'living_2', x: 3.90, z: 0.92, rotY: 0 },
+        { id: 'l2s_tv', type: 'tv_console', room: 'living_2', x: 3.85, z: 3.22, rotY: Math.PI },
+      ],
+    },
+  ],
+  deck_2: [
+    {
+      id: 'd2_bistro',
+      name: 'Balcony Bistro Pair',
+      items: SAMPLE_4_2BHK_ITEMS.filter((x) => x.room === 'deck_2'),
+    },
+    {
+      id: 'd2_swing',
+      name: 'Swing Chair Retreat',
+      items: [
+        { id: 'd2s_sw', type: 'deck_swing_chair', room: 'deck_2', x: 1.65, z: 4.42, rotY: Math.PI * 0.3 },
+        { id: 'd2s_bar', type: 'deck_bar_counter', room: 'deck_2', x: 3.95, z: 4.68, rotY: Math.PI },
+      ],
+    },
+  ],
+};
+
+// ============================================================
+// Clearance Analyzer (< 90 cm / ~3 ft walking clearance)
+// ============================================================
+export function computeTightClearances(furnitureItems) {
+  const warnings = [];
+  const boxes = furnitureItems
+    .filter((it) => !['privacy_curtain', 'railing_planter', 'bedside_table', 'dishwasher'].includes(it.type))
+    .map((it) => ({ item: it, box: getItemWorldAABB(it) }));
+
+  const isIgnoredPair = (a, b) => {
+    if (a.parentGroup && a.parentGroup === b.parentGroup) return true;
+    const pairs = [
+      ['dining_table', 'dining_chair'],
+      ['loft_bed_son', 'homework_desk'],
+      ['college_desk', 'study_chair'],
+      ['l_study_desk', 'study_chair'],
+      ['sofa_3seater', 'coffee_table'],
+      ['l_sectional_sofa', 'coffee_table'],
+      ['coffee_table', 'lounge_chair'],
+      ['outdoor_chair', 'outdoor_side_table'],
+    ];
+    for (const [t1, t2] of pairs) {
+      if ((a.type === t1 && b.type === t2) || (a.type === t2 && b.type === t1)) return true;
+    }
+    return false;
+  };
+
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const A = boxes[i];
+      const B = boxes[j];
+      if (A.item.room !== B.item.room) continue;
+      if (isIgnoredPair(A.item, B.item)) continue;
+
+      const overlapZ = Math.min(A.box.maxZ, B.box.maxZ) - Math.max(A.box.minZ, B.box.minZ);
+      const overlapX = Math.min(A.box.maxX, B.box.maxX) - Math.max(A.box.minX, B.box.minX);
+
+      if (overlapZ > 0.25) {
+        const gap = Math.max(B.box.minX - A.box.maxX, A.box.minX - B.box.maxX);
+        if (gap > 0.08 && gap < MIN_CLEARANCE) {
+          const midZ = (Math.max(A.box.minZ, B.box.minZ) + Math.min(A.box.maxZ, B.box.maxZ)) / 2;
+          const xStart = A.box.maxX < B.box.minX ? A.box.maxX : B.box.maxX;
+          const xEnd = A.box.maxX < B.box.minX ? B.box.minX : A.box.minX;
+          warnings.push({
+            id: `${A.item.id}_${B.item.id}_x`, room: A.item.room, aId: A.item.id, bId: B.item.id, gap,
+            p1: [xStart, 0.04, midZ], p2: [xEnd, 0.04, midZ], label: `${formatCm(gap)} (${formatFtIn(gap)})`,
+          });
+        }
+      }
+
+      if (overlapX > 0.25) {
+        const gap = Math.max(B.box.minZ - A.box.maxZ, A.box.minZ - B.box.maxZ);
+        if (gap > 0.08 && gap < MIN_CLEARANCE) {
+          const midX = (Math.max(A.box.minX, B.box.minX) + Math.min(A.box.maxX, B.box.maxX)) / 2;
+          const zStart = A.box.maxZ < B.box.minZ ? A.box.maxZ : B.box.maxZ;
+          const zEnd = A.box.maxZ < B.box.minZ ? B.box.minZ : A.box.minZ;
+          warnings.push({
+            id: `${A.item.id}_${B.item.id}_z`, room: A.item.room, aId: A.item.id, bId: B.item.id, gap,
+            p1: [midX, 0.04, zStart], p2: [midX, 0.04, zEnd], label: `${formatCm(gap)} (${formatFtIn(gap)})`,
+          });
+        }
+      }
+    }
+  }
+  return warnings;
+}
