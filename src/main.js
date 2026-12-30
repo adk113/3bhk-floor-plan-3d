@@ -17,9 +17,9 @@ import {
   SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, ROOM_DESIGN_OPTIONS, KIDS_ROOM_ASSIGNMENTS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js?v=6';
-import { buildArchitecture } from './architecture.js?v=6';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=6';
+} from './layout_math.js?v=7';
+import { buildArchitecture } from './architecture.js?v=7';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=7';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
 
@@ -92,6 +92,8 @@ const fiRot = document.getElementById('fi-rot');
 const fiRotVal = document.getElementById('fi-rot-val');
 const fiSwatches = document.getElementById('fi-swatches');
 const fiToggleConv = document.getElementById('fi-toggle-conv');
+const fiToggleLock = document.getElementById('fi-toggle-lock');
+const btnLockFurniture = document.getElementById('btn-lock-furniture');
 
 // Stage timeline refs
 const btnPlayBuild = document.getElementById('btn-play-build');
@@ -201,6 +203,10 @@ let showSelectedDim = true;
 let showClearances = false;
 let showGuides = false;
 let gridSnapEnabled = true;
+let furnitureLocked = true; // Locked by default so orbiting never moves furniture accidentally
+let pendingTapId = null;
+let downClientX = 0;
+let downClientY = 0;
 let currentStage = 6;
 let buildPlayTimer = null;
 
@@ -560,6 +566,12 @@ function syncFloatingInspector() {
   const deg = (Math.round(((item.rotY || 0) * 180) / Math.PI) % 360 + 360) % 360;
   fiRot.value = deg;
   fiRotVal.textContent = `${deg}°`;
+  fiX.disabled = furnitureLocked;
+  fiZ.disabled = furnitureLocked;
+  fiRot.disabled = furnitureLocked;
+  fiToggleLock.textContent = furnitureLocked ? 'Unlock to Move' : 'Lock Position';
+  fiToggleLock.classList.toggle('locked', furnitureLocked);
+  fiToggleLock.classList.toggle('unlocked', !furnitureLocked);
 
   if (spec.convertible) {
     fiToggleConv.classList.remove('hidden');
@@ -607,7 +619,33 @@ function applyInspectorDimensionEdit() {
 
 [fiW, fiD, fiH].forEach((inp) => inp.addEventListener('change', applyInspectorDimensionEdit));
 
+function setFurnitureLocked(locked, notify = true) {
+  furnitureLocked = locked;
+  btnLockFurniture.textContent = locked ? '🔒 Locked' : '🔓 Move Mode';
+  btnLockFurniture.classList.toggle('locked', locked);
+  btnLockFurniture.classList.toggle('unlocked', !locked);
+  if (locked && draggingItemId) {
+    draggingItemId = null;
+    preDragSnapshot = null;
+    if (viewMode === 'dollhouse') orbitControls.enabled = true;
+    if (viewMode === 'plan2d') planControls.enabled = true;
+  }
+  if (viewMode !== 'fps') {
+    viewportHint.textContent = locked
+      ? '🔒 Furniture Locked — drag safely to rotate · Click item to inspect · Press L to unlock'
+      : '🔓 Move Mode — drag furniture to reposition (0.1m snap) · Press L to lock';
+  }
+  syncFloatingInspector();
+  if (notify) {
+    showToast(locked ? 'Furniture locked — safe to rotate view' : 'Move Mode enabled — drag furniture to reposition');
+  }
+}
+
+btnLockFurniture.addEventListener('click', () => setFurnitureLocked(!furnitureLocked));
+fiToggleLock.addEventListener('click', () => setFurnitureLocked(!furnitureLocked));
+
 [fiX, fiZ].forEach((inp) => inp.addEventListener('change', () => {
+  if (furnitureLocked) return;
   const item = furnitureItems.find((i) => i.id === selectedId);
   if (!item) return;
   pushHistory();
@@ -625,6 +663,7 @@ function applyInspectorDimensionEdit() {
 let rotHistoryPushed = false;
 fiRot.addEventListener('pointerdown', () => { rotHistoryPushed = false; });
 fiRot.addEventListener('input', () => {
+  if (furnitureLocked) return;
   const item = furnitureItems.find((i) => i.id === selectedId);
   if (!item) return;
   if (!rotHistoryPushed) { pushHistory(); rotHistoryPushed = true; }
@@ -1100,7 +1139,9 @@ function setViewMode(mode) {
     if (archObj) archObj.ceilingGroup.visible = false;
     canvas.classList.remove('fps-active');
     fpsHud.classList.add('hidden');
-    viewportHint.textContent = 'Click to edit · Drag (0.1m snap) · Ctrl+D duplicate · Del remove · Ctrl+Z/Y undo/redo';
+    viewportHint.textContent = furnitureLocked
+      ? '🔒 Furniture Locked — drag safely to rotate · Click item to inspect · Press L to unlock'
+      : '🔓 Move Mode — drag furniture to reposition (0.1m snap) · Press L to lock';
     updateSelectionVisual();
     syncFloatingInspector();
     jumpToRoomPreset('full', false);
@@ -1226,6 +1267,9 @@ window.addEventListener('keydown', (e) => {
   } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
     e.preventDefault();
     duplicateSelected();
+  } else if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    setFurnitureLocked(!furnitureLocked);
   } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
     e.preventDefault();
     removeFurnitureItem(selectedId);
@@ -1367,6 +1411,15 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0 || tourState.active) return;
 
   const picked = pickFurnitureRoot(e.clientX, e.clientY);
+  downClientX = e.clientX;
+  downClientY = e.clientY;
+
+  if (furnitureLocked) {
+    // Keep orbit/pan 100% active so rotating NEVER moves furniture; select on clean tap (< 6px)
+    pendingTapId = picked ? picked.userData.furnitureId : '__empty__';
+    return;
+  }
+
   if (picked) {
     const id = picked.userData.furnitureId;
     selectFurniture(id);
@@ -1385,7 +1438,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('pointermove', (e) => {
-  if (!draggingItemId || viewMode === 'fps') return;
+  if (furnitureLocked || !draggingItemId || viewMode === 'fps') return;
   const floorPt = getFloorHit(e.clientX, e.clientY);
   if (!floorPt) return;
   const item = furnitureItems.find((i) => i.id === draggingItemId);
@@ -1409,8 +1462,15 @@ window.addEventListener('pointermove', (e) => {
   syncFloatingInspector();
 });
 
-window.addEventListener('pointerup', () => {
+window.addEventListener('pointerup', (e) => {
   if (fpsState.draggingLook) fpsState.draggingLook = false;
+  if (pendingTapId) {
+    const dist = Math.hypot(e.clientX - downClientX, e.clientY - downClientY);
+    if (dist < 6) {
+      selectFurniture(pendingTapId === '__empty__' ? null : pendingTapId);
+    }
+    pendingTapId = null;
+  }
   if (draggingItemId) {
     if (dragMoved && preDragSnapshot) pushHistory(preDragSnapshot);
     draggingItemId = null;
@@ -1978,6 +2038,7 @@ renderCatalogTab();
 setLighting(false);
 setBuildStage(6, false);
 syncDimensionCheckboxes();
+setFurnitureLocked(true, false);
 updateHistoryButtons();
 renderLivingOptionsBar();
 livingOptionsBar.classList.remove('hidden');
@@ -2026,6 +2087,8 @@ window.__app = {
   applyRoomPreset,
   toggleLivingOptionsBar,
   setBuildStage,
+  setFurnitureLocked,
+  isFurnitureLocked: () => furnitureLocked,
   selectFurniture,
   duplicateSelected,
   saveCustomSample: () => saveCurrentAsCustomSample(false),

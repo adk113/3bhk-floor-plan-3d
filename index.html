@@ -9,7 +9,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Cpath d='M12 30L32 14l20 16v20H12V30z' fill='none' stroke='%23f59e0b' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='25' y='34' width='14' height='16' fill='%2338bdf8' rx='2'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
   <script type="importmap">
     {
       "imports": {
@@ -37,6 +37,9 @@
         </button>
         <button class="tool-btn living-opts-pill active" id="btn-living-options" title="Browse curated design options for Living, Deck, Kitchen & Utility, Master, Kids' & Bed-3">
           ✨ Room Options
+        </button>
+        <button class="tool-btn lock-btn locked" id="btn-lock-furniture" title="Lock/Unlock furniture movement (shortcut: L). Locked by default so orbiting never moves furniture.">
+          🔒 Locked
         </button>
         <button class="tool-btn icon-only" id="btn-undo" title="Undo (Ctrl+Z)" disabled>↶</button>
         <button class="tool-btn icon-only" id="btn-redo" title="Redo (Ctrl+Y)" disabled>↷</button>
@@ -118,6 +121,7 @@
           <input type="range" id="fi-rot" min="0" max="360" step="5" value="0" class="fi-slider" />
           <div class="fi-swatches-row" id="fi-swatches" aria-label="Material Color Swatches"></div>
           <div class="fi-actions">
+            <button class="action-btn small lock-btn locked" id="fi-toggle-lock" title="Unlock to move or rotate this item (shortcut: L)">Unlock to Move</button>
             <button class="action-btn small primary hidden" id="fi-toggle-conv">Open / Fold</button>
             <button class="action-btn small" id="fi-duplicate" title="Duplicate (Ctrl+D)">Duplicate</button>
             <button class="action-btn small danger" id="fi-delete" title="Delete (Del)">Delete</button>
@@ -278,6 +282,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=6"></script>
+  <script type="module" src="./src/main.js?v=7"></script>
 </body>
 </html>

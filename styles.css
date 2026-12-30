@@ -462,6 +462,18 @@ html, body {
 .dp-actions { display: flex; gap: 6px; margin-top: 2px; }
 .dp-actions .action-btn { flex: 1; }
 
+.lock-btn.locked {
+  background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0;
+}
+.lock-btn.locked:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
+.lock-btn.unlocked {
+  background: rgba(245, 158, 11, 0.3); border-color: rgba(245, 158, 11, 0.85); color: #fef3c7;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+}
+.fi-grid input[type="number"]:disabled, .fi-slider:disabled {
+  opacity: 0.45; cursor: not-allowed;
+}
+
 .clearance-badge { cursor: pointer; }
 
 .hidden { display: none !important; }
