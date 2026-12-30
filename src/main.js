@@ -17,11 +17,12 @@ import {
   SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, ROOM_DESIGN_OPTIONS, KIDS_ROOM_ASSIGNMENTS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js?v=9';
-import { buildArchitecture } from './architecture.js?v=9';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=9';
+} from './layout_math.js?v=10';
+import { buildArchitecture } from './architecture.js?v=10';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=10';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
+const BEARING_STORAGE_KEY = 'b07_t17_deck_bearing_deg';
 
 // ============================================================
 // DOM References
@@ -94,6 +95,10 @@ const fiSwatches = document.getElementById('fi-swatches');
 const fiToggleConv = document.getElementById('fi-toggle-conv');
 const fiToggleLock = document.getElementById('fi-toggle-lock');
 const btnLockFurniture = document.getElementById('btn-lock-furniture');
+const btnPanMode = document.getElementById('btn-pan-mode');
+const compassRoseSvg = document.getElementById('compass-rose-svg');
+const compassFacingSelect = document.getElementById('compass-facing-select');
+const compassRoomDirs = document.getElementById('compass-room-dirs');
 
 // Stage timeline refs
 const btnPlayBuild = document.getElementById('btn-play-build');
@@ -136,12 +141,19 @@ orbitControls.dampingFactor = 0.07;
 orbitControls.maxPolarAngle = Math.PI * 0.485;
 orbitControls.minDistance = 1.6;
 orbitControls.maxDistance = 42;
+orbitControls.enablePan = true;
+orbitControls.screenSpacePanning = true;
+orbitControls.panSpeed = 1.0;
 
 const planControls = new OrbitControls(orthoCam, canvas);
 planControls.enableRotate = false;
 planControls.enableDamping = true;
 planControls.dampingFactor = 0.1;
 planControls.screenSpacePanning = true;
+planControls.enablePan = true;
+planControls.panSpeed = 1.15;
+planControls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+planControls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
 
 // Lighting Rig
 const hemiLight = new THREE.HemisphereLight('#eef5ff', '#8b7e6d', 0.95);
@@ -204,6 +216,11 @@ let showClearances = false;
 let showGuides = false;
 let gridSnapEnabled = true;
 let furnitureLocked = true; // Locked by default so orbiting never moves furniture accidentally
+let panMode = false;
+let deckBearingDeg = Number(localStorage.getItem(BEARING_STORAGE_KEY) ?? 180);
+if (Number.isNaN(deckBearingDeg)) deckBearingDeg = 180;
+let lastCompassDeg = null;
+const compassTmpDir = new THREE.Vector3();
 let pendingTapId = null;
 let downClientX = 0;
 let downClientY = 0;
@@ -872,7 +889,10 @@ function renderLivingOptionsBar() {
   for (const [key, g] of Object.entries(ROOM_DESIGN_OPTIONS)) {
     const t = document.createElement('button');
     t.className = 'lo-room-tab' + (key === activeOptionsRoomKey ? ' active' : '');
-    t.textContent = g.label;
+    let tabLabel = g.label;
+    if (key === 'bedroom3' && activeKidsAssignId === 'kids_in_bed3') tabLabel = "Bed-3 · Kids' (9)";
+    if (key === 'bedroom2' && activeKidsAssignId === 'kids_in_bed2') tabLabel = "Master · Kids' (8)";
+    t.textContent = tabLabel;
     t.addEventListener('click', () => {
       activeOptionsRoomKey = key;
       renderLivingOptionsBar();
@@ -884,7 +904,8 @@ function renderLivingOptionsBar() {
   loPills.innerHTML = '';
   for (const o of group.options) {
     const b = document.createElement('button');
-    b.className = 'lo-pill' + (o.id === activeOptId ? ' active' : '');
+    const isKidsOpt = o.id.includes('kids') || o.shortTitle.startsWith('Kids');
+    b.className = 'lo-pill' + (isKidsOpt ? ' kids-opt' : '') + (o.id === activeOptId ? ' active' : '');
     b.textContent = o.shortTitle;
     b.addEventListener('click', () => {
       activeOptionByRoom[activeOptionsRoomKey] = o.id;
@@ -1138,10 +1159,13 @@ function setViewMode(mode) {
     planControls.enabled = false;
     if (archObj) archObj.ceilingGroup.visible = false;
     canvas.classList.remove('fps-active');
+    canvas.style.cursor = panMode ? 'grab' : '';
     fpsHud.classList.add('hidden');
-    viewportHint.textContent = furnitureLocked
-      ? '🔒 Furniture Locked — drag safely to rotate · Click item to inspect · Press L to unlock'
-      : '🔓 Move Mode — drag furniture to reposition (0.1m snap) · Press L to lock';
+    viewportHint.textContent = panMode
+      ? '✋ Move Flat Mode — left-drag to pan the diagram · Right-drag to rotate · Press H to switch'
+      : (furnitureLocked
+        ? '🔒 Furniture Locked — left-drag to rotate · Right-drag (or H) to move flat · Click to inspect'
+        : '🔓 Move Furniture Mode — drag items (0.1m snap) · Press L to lock · Press H to move flat');
     updateSelectionVisual();
     syncFloatingInspector();
     jumpToRoomPreset('full', false);
@@ -1150,6 +1174,7 @@ function setViewMode(mode) {
     planControls.enabled = true;
     if (archObj) archObj.ceilingGroup.visible = false;
     canvas.classList.remove('fps-active');
+    canvas.style.cursor = 'grab';
     fpsHud.classList.add('hidden');
     orthoCam.position.set(activePlan.bounds.centerX, 26, activePlan.bounds.centerZ);
     orthoCam.lookAt(activePlan.bounds.centerX, 0, activePlan.bounds.centerZ);
@@ -1270,6 +1295,9 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     setFurnitureLocked(!furnitureLocked);
+  } else if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    setPanMode(!panMode);
   } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
     e.preventDefault();
     removeFurnitureItem(selectedId);
@@ -1954,6 +1982,8 @@ document.getElementById('btn-view-dollhouse').addEventListener('click', () => se
 document.getElementById('btn-view-plan2d').addEventListener('click', () => setViewMode('plan2d'));
 document.getElementById('btn-view-fps').addEventListener('click', () => setViewMode('fps'));
 document.getElementById('btn-lighting').addEventListener('click', () => setLighting(!isEvening));
+btnPanMode.addEventListener('click', () => setPanMode(!panMode));
+compassFacingSelect.addEventListener('change', (e) => applyDeckBearing(Number(e.target.value), true));
 document.getElementById('btn-dimensions').addEventListener('click', (e) => {
   e.stopPropagation();
   dimPopover.classList.toggle('hidden');
@@ -2029,6 +2059,67 @@ document.getElementById('btn-reset-layout').addEventListener('click', () => {
 
 window.addEventListener('resize', () => { if (!tourState.active) resizeRenderer(); });
 
+function bearingToCard(deg) {
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+
+function setPanMode(enabled, notify = true) {
+  panMode = Boolean(enabled);
+  orbitControls.mouseButtons = panMode
+    ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }
+    : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  orbitControls.touches = panMode
+    ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }
+    : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  btnPanMode.classList.toggle('active', panMode);
+  btnPanMode.textContent = panMode ? '✋ Moving Flat' : '✋ Move Flat';
+  if (viewMode === 'dollhouse') {
+    canvas.style.cursor = panMode ? 'grab' : '';
+    viewportHint.textContent = panMode
+      ? '✋ Move Flat Mode — left-drag to pan the diagram · Right-drag to rotate · Press H to switch'
+      : (furnitureLocked
+        ? '🔒 Furniture Locked — left-drag to rotate · Right-drag (or H) to move flat · Click to inspect'
+        : '🔓 Move Furniture Mode — drag items (0.1m snap) · Press L to lock · Press H to move flat');
+  }
+  if (notify) showToast(panMode ? 'Move Flat ON — drag to pan the diagram' : 'Rotate Mode ON — right-drag to pan');
+}
+
+function applyDeckBearing(deg, save = true) {
+  deckBearingDeg = ((Number(deg) % 360) + 360) % 360;
+  if (compassFacingSelect) compassFacingSelect.value = String(deckBearingDeg);
+  if (save) localStorage.setItem(BEARING_STORAGE_KEY, String(deckBearingDeg));
+  const offset = deckBearingDeg - 180;
+  if (compassRoomDirs) {
+    compassRoomDirs.innerHTML =
+      `Deck: ${bearingToCard(180 + offset)} · Entry: ${bearingToCard(0 + offset)} · Kit: ${bearingToCard(315 + offset)}<br>` +
+      `Bed-1: ${bearingToCard(225 + offset)} · Bed-2: ${bearingToCard(45 + offset)} · Bed-3: ${bearingToCard(135 + offset)}`;
+  }
+  // Rotate daylight sun around plan center so real SE sun (135°) follows chosen orientation
+  const sunRad = ((135 - offset) * Math.PI) / 180;
+  const cx = activePlan?.bounds?.centerX ?? 8.3;
+  const cz = activePlan?.bounds?.centerZ ?? 0.5;
+  const r = 17.5;
+  sunLight.position.set(cx + Math.sin(sunRad) * r, 19.0, cz - Math.cos(sunRad) * r);
+  sunLight.target.position.set(cx, 0, cz);
+  lastCompassDeg = null;
+  updateCompassRose();
+}
+
+function updateCompassRose() {
+  if (!compassRoseSvg) return;
+  let roseDeg = 180 - deckBearingDeg;
+  if (viewMode !== 'plan2d') {
+    perspCam.getWorldDirection(compassTmpDir);
+    const camAzDeg = (Math.atan2(compassTmpDir.x, -compassTmpDir.z) * 180) / Math.PI;
+    roseDeg = 180 - deckBearingDeg - camAzDeg;
+  }
+  if (lastCompassDeg === null || Math.abs(roseDeg - lastCompassDeg) > 0.2) {
+    compassRoseSvg.style.transform = `rotate(${roseDeg.toFixed(1)}deg)`;
+    lastCompassDeg = roseDeg;
+  }
+}
+
 // ============================================================
 // Initialize & Animation Loop
 // ============================================================
@@ -2039,6 +2130,8 @@ setLighting(false);
 setBuildStage(6, false);
 syncDimensionCheckboxes();
 setFurnitureLocked(true, false);
+setPanMode(false, false);
+applyDeckBearing(deckBearingDeg, false);
 updateHistoryButtons();
 renderLivingOptionsBar();
 livingOptionsBar.classList.remove('hidden');
@@ -2074,6 +2167,7 @@ function animate() {
 
   renderer.render(scene, getActiveCamera());
   updateDimensionOverlay();
+  updateCompassRose();
 }
 animate();
 

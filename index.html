@@ -9,7 +9,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Cpath d='M12 30L32 14l20 16v20H12V30z' fill='none' stroke='%23f59e0b' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='25' y='34' width='14' height='16' fill='%2338bdf8' rx='2'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
   <script type="importmap">
     {
       "imports": {
@@ -40,6 +40,9 @@
         </button>
         <button class="tool-btn lock-btn locked" id="btn-lock-furniture" title="Lock/Unlock furniture movement (shortcut: L). Locked by default so orbiting never moves furniture.">
           🔒 Locked
+        </button>
+        <button class="tool-btn pan-btn" id="btn-pan-mode" title="Toggle Left-Drag between Rotate 3D and Pan/Move Flat (shortcut: H). In 2D Plan View, Left-Drag always pans.">
+          ✋ Move Flat
         </button>
         <button class="tool-btn icon-only" id="btn-undo" title="Undo (Ctrl+Z)" disabled>↶</button>
         <button class="tool-btn icon-only" id="btn-redo" title="Redo (Ctrl+Y)" disabled>↷</button>
@@ -202,6 +205,37 @@
         <!-- Drag & Drop Ghost Banner -->
         <div id="drop-banner" class="hidden">Drop furniture onto the floor plane to place</div>
 
+        <!-- Live Compass Rose & Flat Orientation Selector -->
+        <div id="compass-hud" aria-label="Compass & Flat Direction">
+          <div class="compass-top">
+            <div class="compass-rose-wrap" title="Live North indicator (rotates with camera & flat orientation)">
+              <svg id="compass-rose-svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="rgba(15,23,42,0.85)" stroke="rgba(148,163,184,0.45)" stroke-width="1.5"/>
+                <polygon points="32,6 37,32 32,27 27,32" fill="#f43f5e"/>
+                <polygon points="32,58 37,32 32,37 27,32" fill="#94a3b8"/>
+                <text x="32" y="18" text-anchor="middle" font-size="9" font-weight="800" fill="#fde68a">N</text>
+                <text x="32" y="54" text-anchor="middle" font-size="8" font-weight="700" fill="#cbd5e1">S</text>
+                <text x="51" y="35" text-anchor="middle" font-size="8" font-weight="700" fill="#cbd5e1">E</text>
+                <text x="13" y="35" text-anchor="middle" font-size="8" font-weight="700" fill="#cbd5e1">W</text>
+              </svg>
+            </div>
+            <div class="compass-controls">
+              <label for="compass-facing-select" class="compass-label">Deck Faces (Direction)</label>
+              <select id="compass-facing-select" class="compass-select">
+                <option value="180">South (Default)</option>
+                <option value="0">North</option>
+                <option value="90">East</option>
+                <option value="270">West</option>
+                <option value="135">South-East (SE)</option>
+                <option value="225">South-West (SW)</option>
+                <option value="45">North-East (NE)</option>
+                <option value="315">North-West (NW)</option>
+              </select>
+            </div>
+          </div>
+          <div id="compass-room-dirs" class="compass-room-dirs"></div>
+        </div>
+
         <!-- Floating Bottom Status Hint -->
         <div id="viewport-hint">
           Click to edit · Drag (0.1m snap) · Ctrl+D duplicate · Del remove · Ctrl+Z/Y undo/redo
@@ -282,6 +316,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=9"></script>
+  <script type="module" src="./src/main.js?v=10"></script>
 </body>
 </html>

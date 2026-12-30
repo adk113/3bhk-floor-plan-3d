@@ -476,6 +476,46 @@ html, body {
 
 .clearance-badge { cursor: pointer; }
 
+.pan-btn.active {
+  background: rgba(56, 189, 248, 0.28); border-color: var(--accent); color: #fff;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+}
+.lo-pill.kids-opt {
+  border-left: 3px solid var(--accent-warm);
+}
+.lo-pill.kids-opt.active {
+  border-left-color: #0b1119;
+}
+
+/* Live Compass Rose & Flat Orientation HUD */
+#compass-hud {
+  position: absolute; bottom: 84px; left: 14px; z-index: 15; width: 232px;
+  background: rgba(11, 17, 25, 0.9); border: 1px solid var(--border-strong);
+  border-radius: 11px; padding: 8px 10px; backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.compass-top { display: flex; align-items: center; gap: 9px; }
+.compass-rose-wrap {
+  width: 44px; height: 44px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+#compass-rose-svg { display: block; transition: transform 0.06s linear; }
+.compass-controls { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.compass-label {
+  font-size: 9.5px; color: #fde68a; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.compass-select {
+  width: 100%; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  padding: 4px 6px; font-size: 10.8px; cursor: pointer;
+}
+.compass-room-dirs {
+  font-size: 9.6px; line-height: 1.42; color: #cbd5e1;
+  font-family: var(--font-mono); border-top: 1px solid var(--border); padding-top: 5px;
+}
+
 .hidden { display: none !important; }
 
 .tab-panel::-webkit-scrollbar, #topbar::-webkit-scrollbar, #room-strip::-webkit-scrollbar, .drawer-body::-webkit-scrollbar {
