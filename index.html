@@ -80,6 +80,9 @@
         <label for="room-swap-select" class="room-swap-label">Swap Room:</label>
         <select id="room-swap-select" class="room-swap-select" aria-label="Swap Room Sample"></select>
       </div>
+      <button id="btn-living-options" class="living-opts-pill hidden" title="Compare 5 neat, spacious, high-storage Living Room layouts">
+        ✨ Living Options (5)
+      </button>
       <div class="strip-spacer"></div>
       <label class="snap-toggle-pill" title="Snap dragged furniture to 0.1 m grid (hold Shift to bypass)">
         <input type="checkbox" id="chk-grid-snap" checked />
@@ -121,6 +124,25 @@
             <button class="action-btn small primary hidden" id="fi-toggle-conv">Open / Fold</button>
             <button class="action-btn small" id="fi-duplicate" title="Duplicate (Ctrl+D)">Duplicate</button>
             <button class="action-btn small danger" id="fi-delete" title="Delete (Del)">Delete</button>
+          </div>
+        </div>
+
+        <!-- Floating Living Room Options Bar (5 Storage-Rich Spacious Concepts) -->
+        <div id="living-options-bar" class="hidden" aria-label="Living Room Setup Options">
+          <div class="lo-header">
+            <div>
+              <div class="lo-kicker">LIVING &amp; DINING · 23'5" × 13'0"</div>
+              <div class="lo-title" id="lo-title">Choose a Storage-Rich Spacious Setup</div>
+            </div>
+            <button id="lo-close" class="fi-close-btn" title="Close Living Options">×</button>
+          </div>
+          <div class="lo-pills" id="lo-pills"></div>
+          <div class="lo-meta">
+            <span class="lo-tag" id="lo-tag">High Storage · Airy Minimalist</span>
+            <p class="lo-summary" id="lo-summary"></p>
+          </div>
+          <div class="lo-actions">
+            <button id="lo-toggle-storage" class="action-btn small primary">Open / Close Hidden Storage</button>
           </div>
         </div>
 

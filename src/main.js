@@ -14,7 +14,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   FLOOR_PLANS, BUILD_STAGES, COLOR_SWATCHES, FURNITURE_CATALOG,
-  SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, EYE_HEIGHT,
+  SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
 } from './layout_math.js';
@@ -47,6 +47,16 @@ const brandSampleSub = document.getElementById('brand-sample-sub');
 const roomPillsContainer = document.getElementById('room-pills-container');
 const roomSwapWrap = document.getElementById('room-swap-wrap');
 const roomSwapSelect = document.getElementById('room-swap-select');
+
+// Living Room Options comparison bar refs
+const btnLivingOptions = document.getElementById('btn-living-options');
+const livingOptionsBar = document.getElementById('living-options-bar');
+const loPills = document.getElementById('lo-pills');
+const loTitle = document.getElementById('lo-title');
+const loTag = document.getElementById('lo-tag');
+const loSummary = document.getElementById('lo-summary');
+const loToggleStorage = document.getElementById('lo-toggle-storage');
+let activeLivingOptionId = LIVING_OPTIONS[0].id;
 
 // Floating inspector refs
 const fiEl = document.getElementById('floating-inspector');
@@ -776,12 +786,64 @@ function updateRoomSwapDropdown() {
   const options = ROOM_PRESET_LIBRARY[activeRoomKey];
   if (!options || !options.length) {
     roomSwapWrap.classList.add('hidden');
+  } else {
+    roomSwapWrap.classList.remove('hidden');
+    roomSwapSelect.innerHTML = `<option value="">Choose preset…</option>` +
+      options.map((op) => `<option value="${op.id}">${op.name}</option>`).join('');
+  }
+  btnLivingOptions.classList.toggle('hidden', activePlan.id !== '3bhk_unit02');
+  if (activePlan.id !== '3bhk_unit02') {
+    livingOptionsBar.classList.add('hidden');
+    btnLivingOptions.classList.remove('active');
+  }
+}
+
+function renderLivingOptionsBar() {
+  const opt = LIVING_OPTIONS.find((o) => o.id === activeLivingOptionId) || LIVING_OPTIONS[0];
+  loTitle.textContent = opt.name;
+  loTag.textContent = opt.storageTag;
+  loSummary.textContent = opt.summary;
+  loPills.innerHTML = '';
+  for (const o of LIVING_OPTIONS) {
+    const b = document.createElement('button');
+    b.className = 'lo-pill' + (o.id === activeLivingOptionId ? ' active' : '');
+    b.textContent = o.shortTitle;
+    b.addEventListener('click', () => {
+      activeLivingOptionId = o.id;
+      applyRoomPreset('living', o.id);
+      renderLivingOptionsBar();
+      jumpToRoomPreset('living', true);
+    });
+    loPills.appendChild(b);
+  }
+}
+
+function toggleLivingOptionsBar(forceShow = null) {
+  if (activePlan.id !== '3bhk_unit02') return;
+  const shouldShow = forceShow !== null ? forceShow : livingOptionsBar.classList.contains('hidden');
+  livingOptionsBar.classList.toggle('hidden', !shouldShow);
+  btnLivingOptions.classList.toggle('active', shouldShow);
+  if (shouldShow) {
+    renderLivingOptionsBar();
+    jumpToRoomPreset('living', true);
+  }
+}
+
+btnLivingOptions.addEventListener('click', () => toggleLivingOptionsBar());
+document.getElementById('lo-close').addEventListener('click', () => toggleLivingOptionsBar(false));
+loToggleStorage.addEventListener('click', () => {
+  const livConvs = furnitureItems.filter((it) => it.room === 'living' && getCatalogItem(it.type)?.convertible);
+  if (!livConvs.length) {
+    showToast('No hidden convertible storage items in this living option');
     return;
   }
-  roomSwapWrap.classList.remove('hidden');
-  roomSwapSelect.innerHTML = `<option value="">Choose preset…</option>` +
-    options.map((op) => `<option value="${op.id}">${op.name}</option>`).join('');
-}
+  const anyClosed = livConvs.some((it) => !it.isOpen);
+  livConvs.forEach((it) => { it.isOpen = anyClosed; });
+  renderConvertiblesTab();
+  renderInspectorTab();
+  syncFloatingInspector();
+  showToast(anyClosed ? 'Opening hidden living storage (coffee table / bench / sofa-bed)…' : 'Closing living hidden storage…');
+});
 
 function applyRoomPreset(roomId, presetId) {
   const list = ROOM_PRESET_LIBRARY[roomId];
@@ -982,6 +1044,8 @@ function enterFPS() {
   if (archObj) archObj.ceilingGroup.visible = true;
   selectionRing.visible = false;
   fiEl.classList.add('hidden');
+  livingOptionsBar.classList.add('hidden');
+  btnLivingOptions.classList.remove('active');
   updateGuideVisibility();
   canvas.classList.add('fps-active');
   fpsHud.classList.remove('hidden');
@@ -1785,6 +1849,7 @@ window.__app = {
   toggleConvertible,
   applySamplePreset: (id) => applySamplePreset(SAMPLE_PRESETS.find((s) => s.id === id) || getCustomSamples().find((s) => s.id === id)),
   applyRoomPreset,
+  toggleLivingOptionsBar,
   setBuildStage,
   selectFurniture,
   duplicateSelected,

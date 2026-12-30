@@ -217,6 +217,52 @@ export function createFurnitureMesh(itemState) {
       break;
     }
 
+    case 'lift_coffee_table': {
+      const { w, d, h } = spec;
+      // Outer walnut storage box base on slim brass legs
+      box(content, w, 0.03, d, 0, 0.14, 0, walnut);
+      box(content, 0.03, 0.24, d, -w / 2 + 0.015, 0.27, 0, walnut, true, true, true);
+      box(content, 0.03, 0.24, d, w / 2 - 0.015, 0.27, 0, walnut, true, true, true);
+      box(content, w, 0.24, 0.03, 0, 0.27, -d / 2 + 0.015, walnut, true, true, true);
+      box(content, w, 0.24, 0.03, 0, 0.27, d / 2 - 0.015, walnut, true, true, true);
+      // Internal storage divider + stowed books/remotes
+      box(content, 0.025, 0.20, d - 0.08, 0, 0.25, 0, birch);
+      box(content, 0.28, 0.10, 0.22, -0.26, 0.21, 0, accentBlue);
+      box(content, 0.24, 0.08, 0.18, 0.26, 0.20, 0.04, accentMustard);
+      // 4 slim brass legs
+      [[-w / 2 + 0.07, -d / 2 + 0.07], [w / 2 - 0.07, -d / 2 + 0.07], [-w / 2 + 0.07, d / 2 - 0.07], [w / 2 - 0.07, d / 2 - 0.07]]
+        .forEach(([lx, lz]) => box(content, 0.03, 0.13, 0.03, lx, 0.065, lz, brass));
+
+      // Hinged lift-top rising smoothly upward & slightly forward
+      const liftTop = new THREE.Group();
+      liftTop.position.set(0, h - 0.025, 0);
+      box(liftTop, w + 0.02, 0.04, d + 0.02, 0, 0, 0, whiteCab, true, true, true);
+      box(liftTop, 0.24, 0.025, 0.17, -0.20, 0.032, 0.02, accentSage);
+      content.add(liftTop);
+
+      // Twin lift arms
+      const arms = [-w / 2 + 0.12, w / 2 - 0.12].map((ax) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.22, 0.02), slateMetal);
+        arm.position.set(ax, 0.34, 0.02);
+        arm.visible = false;
+        content.add(arm);
+        return arm;
+      });
+
+      root.userData.applyAnim = (t) => {
+        liftTop.position.y = (h - 0.025) + 0.19 * t;
+        liftTop.position.z = 0.20 * t;
+        arms.forEach((a) => {
+          a.visible = t > 0.06;
+          a.position.y = 0.32 + 0.12 * t;
+          a.position.z = 0.08 * t;
+          a.rotation.x = 0.55 * t;
+        });
+      };
+      root.userData.applyAnim(itemState.isOpen ? 1 : 0);
+      break;
+    }
+
     case 'tv_console': {
       const { w, d, h } = spec;
       box(content, w, h - 0.10, d, 0, 0.10 + (h - 0.10) / 2, 0, walnut, true, true, true);
@@ -228,6 +274,115 @@ export function createFurnitureMesh(itemState) {
       box(content, 1.38, 0.77, 0.015, 0, h + 0.50, -0.055, tvScreen, false, false);
       box(content, 0.34, 0.02, 0.18, 0, h + 0.01, -0.06, slateMetal);
       box(content, 0.08, 0.12, 0.04, 0, h + 0.07, -0.08, slateMetal);
+      break;
+    }
+
+    case 'tv_storage_wall': {
+      const { w, d, h } = spec;
+      const ledGlow = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf7d', emissiveIntensity: 0.75 });
+      // Floating handleless matte-white & oak lower drawer bank
+      box(content, w, 0.38, d, 0, 0.31, 0, whiteCab, true, true, true);
+      for (let i = -2; i <= 2; i++) {
+        box(content, 0.012, 0.34, 0.018, i * 0.44, 0.31, d / 2 + 0.005, slateMetal, false, false);
+      }
+      // Subtle recessed warm LED plinth glow
+      box(content, w - 0.16, 0.025, 0.04, 0, 0.11, d / 2 - 0.06, ledGlow, false, false);
+      // Warm slatted walnut backing behind TV
+      box(content, w - 0.58, 1.40, 0.04, -0.26, 1.22, -d / 2 + 0.03, oak);
+      for (let s = 0; s < 10; s++) {
+        box(content, 0.028, 1.38, 0.025, -w / 2 + 0.09 + s * 0.058, 1.22, -d / 2 + 0.06, walnut, false, true);
+      }
+      // 65" flatscreen TV floating centered over warm panel
+      box(content, 1.44, 0.82, 0.045, -0.18, 1.22, -d / 2 + 0.10, slateMetal);
+      box(content, 1.38, 0.76, 0.015, -0.18, 1.22, -d / 2 + 0.125, tvScreen, false, false);
+      // Tall closed vertical fluted storage tower on right side (+X)
+      box(content, 0.54, h - 0.12, d, w / 2 - 0.27, 0.12 + (h - 0.12) / 2, 0, whiteCab, true, true, true);
+      box(content, 0.02, h - 0.18, 0.02, w / 2 - 0.53, 0.12 + (h - 0.12) / 2, d / 2 + 0.008, brass, false, false);
+      // Handleless overhead push-to-open upper storage cabinets
+      box(content, w - 0.56, 0.42, 0.34, -0.28, h - 0.21, -d / 2 + 0.17, whiteCab, true, true, true);
+      box(content, w - 0.62, 0.02, 0.025, -0.28, h - 0.43, -d / 2 + 0.30, ledGlow, false, false);
+      for (let j = -1; j <= 1; j++) {
+        box(content, 0.012, 0.38, 0.018, -0.28 + j * 0.56, h - 0.21, -d / 2 + 0.345, slateMetal, false, false);
+      }
+      break;
+    }
+
+    case 'crockery_tall_unit': {
+      const { w, d, h } = spec;
+      const ledGlow = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf7d', emissiveIntensity: 0.7 });
+      const smokedGlass = new THREE.MeshPhysicalMaterial({
+        color: '#2e3844', transparent: true, opacity: 0.46, roughness: 0.12, metalness: 0.35,
+      });
+      // Lower concealed matte-white drawer bank (85 cm tall)
+      box(content, w, 0.85, d, 0, 0.425, 0, whiteCab, true, true, true);
+      for (const sx of [-w / 6, w / 6]) {
+        box(content, 0.012, 0.80, 0.018, sx, 0.425, d / 2 + 0.004, slateMetal, false, false);
+      }
+      // Warm oak niche countertop
+      box(content, w, 0.035, d + 0.01, 0, 0.865, 0.005, oak);
+      // Warm illuminated back panel inside middle display niche
+      box(content, w - 0.08, 0.58, 0.03, 0, 1.16, -d / 2 + 0.02, oak);
+      box(content, 0.04, 0.58, d - 0.02, -w / 2 + 0.02, 1.16, 0, whiteCab, true, true, true);
+      box(content, 0.04, 0.58, d - 0.02, w / 2 - 0.02, 1.16, 0, whiteCab, true, true, true);
+      box(content, w - 0.16, 0.02, 0.03, 0, 1.43, 0.06, ledGlow, false, false);
+      // Minimalist ceramics/carafe decor inside niche
+      const vase1 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.24, 14), cushionCream);
+      vase1.position.set(-0.36, 1.00, 0);
+      content.add(vase1);
+      const carafe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.065, 0.20, 14), brass);
+      carafe.position.set(0.32, 0.98, 0);
+      content.add(carafe);
+      // Upper smoked-glass + walnut storage cabinets
+      box(content, w, h - 1.45, d - 0.04, 0, 1.45 + (h - 1.45) / 2, -0.02, walnut, true, true, true);
+      box(content, w - 0.10, h - 1.55, 0.02, 0, 1.45 + (h - 1.45) / 2, d / 2 - 0.03, smokedGlass, false, false);
+      box(content, 0.025, h - 1.50, 0.025, 0, 1.45 + (h - 1.45) / 2, d / 2 - 0.025, brass, false, false);
+      break;
+    }
+
+    case 'storage_credenza': {
+      const { w, d, h } = spec;
+      // Clean handleless sideboard on tapered brass legs
+      const bodyH = h - 0.18;
+      box(content, w, bodyH, d, 0, 0.18 + bodyH / 2, 0, whiteCab, true, true, true);
+      box(content, w + 0.01, 0.03, d + 0.01, 0, h - 0.015, 0, oak);
+      for (const lx of [-w / 4, 0, w / 4]) {
+        box(content, 0.012, bodyH - 0.04, 0.018, lx, 0.18 + bodyH / 2, d / 2 + 0.004, slateMetal, false, false);
+      }
+      box(content, w - 0.08, 0.018, 0.018, 0, h - 0.06, d / 2 + 0.008, brass, false, false);
+      [[-w / 2 + 0.12, -d / 2 + 0.09], [w / 2 - 0.12, -d / 2 + 0.09], [-w / 2 + 0.12, d / 2 - 0.09], [w / 2 - 0.12, d / 2 - 0.09]]
+        .forEach(([lx, lz]) => box(content, 0.032, 0.18, 0.032, lx, 0.09, lz, brass));
+      // Minimalist decor tray on top
+      box(content, 0.34, 0.025, 0.22, -0.35, h + 0.012, 0, walnut);
+      break;
+    }
+
+    case 'storage_dining_bench': {
+      const { w, d, h } = spec;
+      const baseH = h - 0.09;
+      // Oak hollow storage chest base with 3 internal compartments
+      box(content, w, 0.03, d, 0, 0.015, 0, oak);
+      box(content, 0.035, baseH, d, -w / 2 + 0.018, baseH / 2, 0, oak, true, true, true);
+      box(content, 0.035, baseH, d, w / 2 - 0.018, baseH / 2, 0, oak, true, true, true);
+      box(content, w, baseH, 0.035, 0, baseH / 2, -d / 2 + 0.018, oak, true, true, true);
+      box(content, w, baseH, 0.035, 0, baseH / 2, d / 2 - 0.018, oak, true, true, true);
+      // 3 deep internal compartments with folded blankets / bins
+      box(content, 0.025, baseH - 0.03, d - 0.07, -w / 6, baseH / 2, 0, birch);
+      box(content, 0.025, baseH - 0.03, d - 0.07, w / 6, baseH / 2, 0, birch);
+      box(content, 0.44, 0.18, 0.30, -w / 3, 0.12, 0, accentBlue);
+      box(content, 0.44, 0.16, 0.30, 0, 0.11, 0, accentSage);
+      box(content, 0.44, 0.18, 0.30, w / 3, 0.12, 0, accentMustard);
+
+      // Hinged cushioned seat lid lifting 55° from back edge
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(0, baseH, -d / 2 + 0.02);
+      box(lidPivot, w, 0.03, d, 0, 0.015, d / 2 - 0.02, birch);
+      box(lidPivot, w - 0.02, 0.065, d - 0.02, 0, 0.06, d / 2 - 0.02, sofaBeige, true, true, true);
+      content.add(lidPivot);
+
+      root.userData.applyAnim = (t) => {
+        lidPivot.rotation.x = -(Math.PI * 0.305) * t; // Opens cleanly ~55°
+      };
+      root.userData.applyAnim(itemState.isOpen ? 1 : 0);
       break;
     }
 

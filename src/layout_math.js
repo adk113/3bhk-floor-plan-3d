@@ -494,7 +494,12 @@ export const FURNITURE_CATALOG = [
   { type: 'l_sectional_sofa', name: 'L-Shaped Sectional Sofa', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 5, w: cm(260), d: cm(165), h: cm(85), note: 'Generous entertainer sectional with chaise lounge.' },
   { type: 'lounge_chair', name: 'Lounge Chair', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 5, w: cm(75), d: cm(75), h: cm(80), note: 'Sculpted accent armchair with angled oak legs.' },
   { type: 'coffee_table', name: 'Center Coffee Table', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 6, w: cm(110), d: cm(60), h: cm(45), note: 'Low travertine/walnut table with open shelf.' },
+  { type: 'lift_coffee_table', name: 'Lift-Top Storage Coffee Table', category: 'Smart Storage & Convertible', roomHint: 'Living & Dining', buildStage: 6, w: cm(110), d: cm(60), h: cm(45), openW: cm(110), openD: cm(60), openH: cm(64), convertible: true, note: 'Smoothly lifts up to reveal hidden storage & laptop work surface.' },
   { type: 'tv_console', name: 'TV Console + 65" Screen', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 4, w: cm(180), d: cm(40), h: cm(50), note: 'Fluted walnut media unit with wall-mounted TV.' },
+  { type: 'tv_storage_wall', name: 'Full-Height TV Storage Wall', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 3, w: cm(240), d: cm(42), h: cm(235), note: 'Handleless floating drawers, tall fluted tower, warm lit panel & overhead cabinets.' },
+  { type: 'crockery_tall_unit', name: 'Tall Crockery & Bar Storage Unit', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 3, w: cm(150), d: cm(40), h: cm(220), note: 'Concealed lower drawers, warm lit oak niche & smoked-glass upper storage.' },
+  { type: 'storage_credenza', name: 'Slim Handleless Storage Credenza', category: 'Living & Dining', roomHint: 'Living & Dining', buildStage: 3, w: cm(150), d: cm(38), h: cm(85), note: 'Sleek sideboard / entry shoe cabinet on slim brass legs.' },
+  { type: 'storage_dining_bench', name: 'Lift-Up Storage Bench (180 cm)', category: 'Smart Storage & Convertible', roomHint: 'Living & Dining', buildStage: 5, w: cm(180), d: cm(45), h: cm(48), openW: cm(180), openD: cm(45), openH: cm(92), convertible: true, note: 'Cushioned bench; seat lifts 55° to reveal 3 deep storage compartments.' },
 
   // ---- Deck / Balcony ----
   { type: 'outdoor_chair', name: 'Outdoor Lounge Chair', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 5, w: cm(65), d: cm(65), h: cm(80), note: 'Teak frame with weatherproof linen cushions.' },
@@ -550,7 +555,7 @@ export function getEffectiveDims(itemState) {
   if (!spec.convertible) {
     return { w: spec.w * sx, d: spec.d * sz, h: spec.h * sy };
   }
-  if (itemState.type === 'hydraulic_king_bed' || itemState.type === 'hydraulic_queen_bed') {
+  if (['hydraulic_king_bed', 'hydraulic_queen_bed', 'storage_dining_bench', 'lift_coffee_table'].includes(itemState.type)) {
     return { w: spec.w * sx, d: spec.d * sz, h: (spec.h + (spec.openH - spec.h) * t) * sy };
   }
   if (itemState.type === 'privacy_curtain') {
@@ -572,9 +577,7 @@ export function getItemWorldAABB(itemState) {
   let localOffsetZ = 0;
   if (
     spec && spec.convertible &&
-    itemState.type !== 'hydraulic_king_bed' &&
-    itemState.type !== 'hydraulic_queen_bed' &&
-    itemState.type !== 'privacy_curtain'
+    !['hydraulic_king_bed', 'hydraulic_queen_bed', 'storage_dining_bench', 'lift_coffee_table', 'privacy_curtain'].includes(itemState.type)
   ) {
     localOffsetZ = (dims.d - closedD) / 2;
   }
@@ -777,6 +780,116 @@ export const SAMPLE_PRESETS = [
 // ============================================================
 // Room-Level Quick Presets ("Swap Room Sample")
 // ============================================================
+// ============================================================
+// 5 Curated High-Storage, Neat & Spacious Living Room Options (3BHK)
+// All TV & tall storage units sit on solid walls — Deck doors stay 100% open.
+// ============================================================
+export const LIVING_OPTIONS = [
+  {
+    id: 'liv_opt1_minimal_storage',
+    shortTitle: 'Opt 1 · TV Wall',
+    name: 'Full-Height TV Wall + Tall Crockery Unit',
+    storageTag: 'High Storage · Airy Minimalist',
+    summary: 'Floor-to-ceiling East TV storage wall + North tall crockery unit between Kitchen & Foyer, with lift-top coffee table & convertible sofa-bed.',
+    items: [
+      { id: 'lo1_din', type: 'dining_table', room: 'living', x: 5.15, z: 2.15, rotY: 0 },
+      { id: 'lo1_c1', type: 'dining_chair', room: 'living', x: 4.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo1_c2', type: 'dining_chair', room: 'living', x: 5.15, z: 1.56, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo1_c3', type: 'dining_chair', room: 'living', x: 5.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo1_c4', type: 'dining_chair', room: 'living', x: 4.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo1_c5', type: 'dining_chair', room: 'living', x: 5.15, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo1_c6', type: 'dining_chair', room: 'living', x: 5.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo1_crock', type: 'crockery_tall_unit', room: 'living', x: 6.10, z: 0.21, rotY: 0, label: 'Tall Crockery & Bar Unit' },
+      { id: 'lo1_sofa', type: 'sofa_3seater', room: 'living', x: 7.62, z: 2.02, rotY: Math.PI / 2, isOpen: false, label: 'Convertible 3-Seater Sofa-Bed' },
+      { id: 'lo1_coffee', type: 'lift_coffee_table', room: 'living', x: 9.05, z: 2.25, rotY: Math.PI / 2, isOpen: false, label: 'Lift-Top Storage Coffee Table' },
+      { id: 'lo1_lounge', type: 'lounge_chair', room: 'living', x: 9.25, z: 0.56, rotY: -0.15 },
+      { id: 'lo1_tvwall', type: 'tv_storage_wall', room: 'living', x: 10.66, z: 2.55, rotY: -Math.PI / 2, label: 'Full-Height TV Storage Wall' },
+    ],
+  },
+  {
+    id: 'liv_opt2_bench_sectional',
+    shortTitle: 'Opt 2 · Bench Flow',
+    name: 'Wall Dining Bench + L-Sectional Storage',
+    storageTag: 'Max Storage · 1.7m Center Walk',
+    summary: 'Built-in lift-up storage dining bench flush on West wall frees a huge 1.7 m center aisle from Foyer to Deck, paired with entry credenza & full TV wall.',
+    items: [
+      { id: 'lo2_bench', type: 'storage_dining_bench', room: 'living', x: 3.98, z: 2.40, rotY: Math.PI / 2, isOpen: false, label: 'Lift-Up Dining Storage Bench' },
+      { id: 'lo2_din', type: 'dining_table', room: 'living', x: 4.78, z: 2.40, rotY: Math.PI / 2 },
+      { id: 'lo2_c1', type: 'dining_chair', room: 'living', x: 5.38, z: 1.90, rotY: -Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo2_c2', type: 'dining_chair', room: 'living', x: 5.38, z: 2.40, rotY: -Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo2_c3', type: 'dining_chair', room: 'living', x: 5.38, z: 2.90, rotY: -Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo2_cred', type: 'storage_credenza', room: 'living', x: 6.10, z: 0.20, rotY: 0, label: 'Entry Shoe & Storage Credenza' },
+      { id: 'lo2_sec', type: 'l_sectional_sofa', room: 'living', x: 8.15, z: 2.15, rotY: Math.PI / 2, label: 'L-Shaped Sectional (260×165)' },
+      { id: 'lo2_coffee', type: 'lift_coffee_table', room: 'living', x: 9.48, z: 2.60, rotY: Math.PI / 2, isOpen: false, label: 'Lift-Top Storage Coffee Table' },
+      { id: 'lo2_tvwall', type: 'tv_storage_wall', room: 'living', x: 10.66, z: 2.55, rotY: -Math.PI / 2, label: 'Full-Height TV Storage Wall' },
+    ],
+  },
+  {
+    id: 'liv_opt3_credenza_divider',
+    shortTitle: 'Opt 3 · Credenza',
+    name: 'Back-of-Sofa Credenza + Display Niche',
+    storageTag: '4 Storage Zones · Hotel-Clean',
+    summary: 'Slim handleless credenza behind the sofa neatly zones dining from lounge without visual clutter, plus North entry credenza, tall NE crockery & TV wall.',
+    items: [
+      { id: 'lo3_din', type: 'dining_table', room: 'living', x: 5.00, z: 2.25, rotY: 0 },
+      { id: 'lo3_c1', type: 'dining_chair', room: 'living', x: 4.50, z: 1.66, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo3_c2', type: 'dining_chair', room: 'living', x: 5.00, z: 1.66, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo3_c3', type: 'dining_chair', room: 'living', x: 5.50, z: 1.66, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo3_c4', type: 'dining_chair', room: 'living', x: 4.50, z: 2.84, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo3_c5', type: 'dining_chair', room: 'living', x: 5.00, z: 2.84, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo3_c6', type: 'dining_chair', room: 'living', x: 5.50, z: 2.84, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo3_entry', type: 'storage_credenza', room: 'living', x: 6.10, z: 0.20, rotY: 0, label: 'Entry Storage Credenza' },
+      { id: 'lo3_divcred', type: 'storage_credenza', room: 'living', x: 7.12, z: 2.02, rotY: -Math.PI / 2, label: 'Back-of-Sofa Credenza' },
+      { id: 'lo3_sofa', type: 'sofa_3seater', room: 'living', x: 7.77, z: 2.02, rotY: Math.PI / 2, isOpen: false, label: 'Convertible 3-Seater Sofa-Bed' },
+      { id: 'lo3_coffee', type: 'lift_coffee_table', room: 'living', x: 9.15, z: 2.30, rotY: Math.PI / 2, isOpen: false, label: 'Lift-Top Storage Coffee Table' },
+      { id: 'lo3_crock', type: 'crockery_tall_unit', room: 'living', x: 9.15, z: 0.21, rotY: 0, label: 'NE Crockery & Linen Tall Unit' },
+      { id: 'lo3_tvwall', type: 'tv_storage_wall', room: 'living', x: 10.66, z: 2.55, rotY: -Math.PI / 2, label: 'Full-Height TV Storage Wall' },
+    ],
+  },
+  {
+    id: 'liv_opt4_west_storage_wall',
+    shortTitle: 'Opt 4 · Open Airy',
+    name: 'West Tall Storage Niche + Open Lounge',
+    storageTag: 'Most Open Floor · Sleek & Calm',
+    summary: 'Tall pantry/crockery unit anchored on West wall + low TV console keep sightlines airy and open to the Deck while hiding dining & entry clutter.',
+    items: [
+      { id: 'lo4_crock', type: 'crockery_tall_unit', room: 'living', x: 3.96, z: 2.40, rotY: Math.PI / 2, label: 'West Wall Crockery & Pantry' },
+      { id: 'lo4_din', type: 'dining_table', room: 'living', x: 5.55, z: 2.35, rotY: Math.PI / 2 },
+      { id: 'lo4_c1', type: 'dining_chair', room: 'living', x: 4.95, z: 1.95, rotY: Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo4_c2', type: 'dining_chair', room: 'living', x: 4.95, z: 2.75, rotY: Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo4_c3', type: 'dining_chair', room: 'living', x: 6.15, z: 1.95, rotY: -Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo4_c4', type: 'dining_chair', room: 'living', x: 6.15, z: 2.75, rotY: -Math.PI / 2, parentGroup: 'dining' },
+      { id: 'lo4_cred', type: 'storage_credenza', room: 'living', x: 6.10, z: 0.20, rotY: 0, label: 'Entry Shoe & Storage Credenza' },
+      { id: 'lo4_sofa', type: 'sofa_3seater', room: 'living', x: 7.72, z: 2.02, rotY: Math.PI / 2, isOpen: false, label: 'Convertible 3-Seater Sofa-Bed' },
+      { id: 'lo4_coffee', type: 'lift_coffee_table', room: 'living', x: 9.10, z: 2.25, rotY: Math.PI / 2, isOpen: false, label: 'Lift-Top Storage Coffee Table' },
+      { id: 'lo4_l1', type: 'lounge_chair', room: 'living', x: 8.65, z: 0.56, rotY: 0.22, parentGroup: 'lounge_pair' },
+      { id: 'lo4_l2', type: 'lounge_chair', room: 'living', x: 9.75, z: 0.56, rotY: -0.32, parentGroup: 'lounge_pair' },
+      { id: 'lo4_tv', type: 'tv_console', room: 'living', x: 10.66, z: 2.50, rotY: -Math.PI / 2, label: 'Sleek Low TV Console' },
+    ],
+  },
+  {
+    id: 'liv_opt5_reading_bench_lounge',
+    shortTitle: 'Opt 5 · Reading Bench',
+    name: 'North Storage Bench + L-Sectional Lounge',
+    storageTag: 'Cozy Family · Blanket & Toy Bench',
+    summary: 'Tucked NE lift-up storage bench doubles as extra guest seating & blanket/toy chest, paired with tall crockery unit, L-sectional & full-height TV wall.',
+    items: [
+      { id: 'lo5_din', type: 'dining_table', room: 'living', x: 5.15, z: 2.15, rotY: 0 },
+      { id: 'lo5_c1', type: 'dining_chair', room: 'living', x: 4.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo5_c2', type: 'dining_chair', room: 'living', x: 5.15, z: 1.56, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo5_c3', type: 'dining_chair', room: 'living', x: 5.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+      { id: 'lo5_c4', type: 'dining_chair', room: 'living', x: 4.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo5_c5', type: 'dining_chair', room: 'living', x: 5.15, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo5_c6', type: 'dining_chair', room: 'living', x: 5.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+      { id: 'lo5_crock', type: 'crockery_tall_unit', room: 'living', x: 6.10, z: 0.21, rotY: 0, label: 'Tall Crockery & Bar Unit' },
+      { id: 'lo5_bench', type: 'storage_dining_bench', room: 'living', x: 9.25, z: 0.23, rotY: 0, isOpen: false, label: 'NE Reading & Blanket Bench' },
+      { id: 'lo5_sec', type: 'l_sectional_sofa', room: 'living', x: 8.10, z: 2.15, rotY: Math.PI / 2, label: 'L-Shaped Sectional (260×165)' },
+      { id: 'lo5_coffee', type: 'lift_coffee_table', room: 'living', x: 9.45, z: 2.60, rotY: Math.PI / 2, isOpen: false, label: 'Lift-Top Storage Coffee Table' },
+      { id: 'lo5_tvwall', type: 'tv_storage_wall', room: 'living', x: 10.66, z: 2.55, rotY: -Math.PI / 2, label: 'Full-Height TV Storage Wall' },
+    ],
+  },
+];
+
 export const ROOM_PRESET_LIBRARY = {
   bedroom1: [
     {
@@ -808,14 +921,15 @@ export const ROOM_PRESET_LIBRARY = {
     },
   ],
   living: [
+    ...LIVING_OPTIONS.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items })),
     {
       id: 'liv_formal',
-      name: 'Formal Living (3-Seater + 2 Lounge)',
+      name: 'Classic Formal (3-Seater + 2 Lounge)',
       items: DEFAULT_FURNITURE.filter((x) => x.room === 'living'),
     },
     {
       id: 'liv_family_l',
-      name: 'Family Lounge (L-Sectional 260×165)',
+      name: 'Classic Entertainer (L-Sectional 260×165)',
       items: LIVING_ENTERTAINER,
     },
   ],
@@ -912,12 +1026,17 @@ export function computeTightClearances(furnitureItems) {
     if (a.parentGroup && a.parentGroup === b.parentGroup) return true;
     const pairs = [
       ['dining_table', 'dining_chair'],
+      ['dining_table', 'storage_dining_bench'],
       ['loft_bed_son', 'homework_desk'],
       ['college_desk', 'study_chair'],
       ['l_study_desk', 'study_chair'],
       ['sofa_3seater', 'coffee_table'],
+      ['sofa_3seater', 'lift_coffee_table'],
+      ['sofa_3seater', 'storage_credenza'],
       ['l_sectional_sofa', 'coffee_table'],
+      ['l_sectional_sofa', 'lift_coffee_table'],
       ['coffee_table', 'lounge_chair'],
+      ['lift_coffee_table', 'lounge_chair'],
       ['outdoor_chair', 'outdoor_side_table'],
     ];
     for (const [t1, t2] of pairs) {
