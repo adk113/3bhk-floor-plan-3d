@@ -17,9 +17,9 @@ import {
   SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, ROOM_DESIGN_OPTIONS, KIDS_ROOM_ASSIGNMENTS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js?v=7';
-import { buildArchitecture } from './architecture.js?v=7';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=7';
+} from './layout_math.js?v=8';
+import { buildArchitecture } from './architecture.js?v=8';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=8';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
 

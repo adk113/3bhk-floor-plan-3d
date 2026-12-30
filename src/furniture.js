@@ -8,8 +8,8 @@
  * - Stage 1–6 build metadata (userData.buildStage)
  */
 import * as THREE from 'three';
-import { getCatalogItem, cm } from './layout_math.js?v=7';
-import { getFabricMaterial, getWoodLaminateMaterial, getContactShadowMaterial } from './textures.js?v=7';
+import { getCatalogItem, cm } from './layout_math.js?v=8';
+import { getFabricMaterial, getWoodLaminateMaterial, getContactShadowMaterial } from './textures.js?v=8';
 
 function box(parent, w, h, d, x, y, z, mat, cast = true, receive = true, tintable = false) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -761,6 +761,74 @@ export function createFurnitureMesh(itemState) {
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.04, 5), slateMetal);
       base.position.set(0, 0.04, 0);
       content.add(base);
+      break;
+    }
+
+    case 'single_storage_bed': {
+      const { w, d } = spec;
+      const baseH = 0.28;
+      // Oak base box + headboard
+      box(content, w, 0.96, 0.08, 0, 0.48, -d / 2 + 0.04, oak);
+      box(content, w - 0.06, 0.56, 0.05, 0, 0.64, -d / 2 + 0.09, sofaBeige, true, true, true);
+      box(content, w, baseH, d - 0.08, 0, baseH / 2, 0.04, oak);
+      // 3 integrated side pull-out storage drawers with brass pulls (visible on both sides via recessed seam)
+      for (let i = 0; i < 3; i++) {
+        const dz = -0.58 + i * 0.60;
+        box(content, 0.025, 0.20, 0.54, w / 2 + 0.005, 0.14, dz, whiteCab, false, true);
+        box(content, 0.02, 0.02, 0.14, w / 2 + 0.022, 0.16, dz, brass, false, false);
+        box(content, 0.025, 0.20, 0.54, -w / 2 - 0.005, 0.14, dz, whiteCab, false, true);
+        box(content, 0.02, 0.02, 0.14, -w / 2 - 0.022, 0.16, dz, brass, false, false);
+      }
+      // Mattress, duvet & pillow
+      box(content, w - 0.06, 0.18, d - 0.14, 0, baseH + 0.09, 0.05, linenCream);
+      box(content, w - 0.04, 0.19, (d - 0.14) * 0.64, 0, baseH + 0.095, 0.05 + (d - 0.14) * 0.18, accentSage, true, true, true);
+      box(content, w * 0.68, 0.11, 0.34, 0, baseH + 0.22, -d / 2 + 0.28, cushionCream);
+      break;
+    }
+
+    case 'l_bunk_loft_combo': {
+      const { w, d, h } = spec;
+      const upperY = 1.18;
+      // 1) Upper loft bed along the EAST arm (x: +0.05..+1.00, full z: -1.00..+1.00)
+      const ux = w / 2 - 0.475;
+      [
+        [ux - 0.44, -d / 2 + 0.04], [ux + 0.44, -d / 2 + 0.04],
+        [ux - 0.44, d / 2 - 0.04], [ux + 0.44, d / 2 - 0.04],
+      ].forEach(([px, pz]) => box(content, 0.065, h, 0.065, px, h / 2, pz, birch));
+      box(content, 0.95, 0.06, d, ux, upperY, 0, whiteCab);
+      // Safety guard rails on upper loft
+      box(content, 0.04, 0.38, d, ux + 0.46, upperY + 0.28, 0, birch);
+      box(content, 0.95, 0.38, 0.04, ux, upperY + 0.28, -d / 2 + 0.02, birch);
+      box(content, 0.95, 0.38, 0.04, ux, upperY + 0.28, d / 2 - 0.02, birch);
+      box(content, 0.04, 0.38, d * 0.60, ux - 0.46, upperY + 0.28, d * 0.20, birch);
+      // Upper mattress, blue duvet & pillow
+      box(content, 0.88, 0.16, d - 0.10, ux, upperY + 0.11, 0, linenCream);
+      box(content, 0.89, 0.17, d * 0.62, ux, upperY + 0.115, d * 0.17, accentBlue, true, true, true);
+      box(content, 0.56, 0.10, 0.32, ux, upperY + 0.21, -d / 2 + 0.26, cushionCream);
+
+      // 2) Lower perpendicular single bed along the SOUTH arm (x: -1.00..+1.00, z: +0.05..+1.00)
+      const lz = d / 2 - 0.475;
+      box(content, w, 0.28, 0.95, 0, 0.14, lz, oak);
+      box(content, 0.07, 0.82, 0.95, -w / 2 + 0.035, 0.41, lz, oak);
+      box(content, w - 0.10, 0.17, 0.88, 0.02, 0.365, lz, linenCream);
+      box(content, (w - 0.10) * 0.64, 0.18, 0.89, -0.34, 0.37, lz, accentRose, true, true, true);
+      box(content, 0.32, 0.10, 0.54, w / 2 - 0.28, 0.48, lz, cushionCream);
+
+      // 3) Under-loft storage drawers & toy/book cubbies (North end beneath upper arm)
+      box(content, 0.82, 0.88, 0.84, ux - 0.02, 0.44, -d / 2 + 0.46, whiteCab);
+      box(content, 0.025, 0.20, 0.36, ux - 0.44, 0.20, -d / 2 + 0.28, accentMustard, false, false);
+      box(content, 0.025, 0.20, 0.36, ux - 0.44, 0.20, -d / 2 + 0.68, accentSage, false, false);
+      box(content, 0.025, 0.20, 0.36, ux - 0.44, 0.50, -d / 2 + 0.28, accentBlue, false, false);
+      box(content, 0.025, 0.20, 0.36, ux - 0.44, 0.50, -d / 2 + 0.68, accentMustard, false, false);
+
+      // 4) Stair-ladder steps on West face of upper loft leading cleanly to upper bunk
+      for (let r = 0; r < 4; r++) {
+        box(content, 0.22, 0.04, 0.38, ux - 0.54, 0.26 + r * 0.25, -d / 2 + 0.32, oak);
+      }
+      // 5) Compact study/display shelf wing tucked into the NW void edge
+      box(content, 0.86, 0.04, 0.46, -w / 2 + 0.50, 0.72, -d / 2 + 0.32, whiteCab);
+      box(content, 0.04, 0.70, 0.42, -w / 2 + 0.10, 0.35, -d / 2 + 0.32, oak);
+      box(content, 0.04, 0.70, 0.42, -w / 2 + 0.90, 0.35, -d / 2 + 0.32, oak);
       break;
     }
 
