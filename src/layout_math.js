@@ -260,7 +260,7 @@ export const ROOM_PRESETS = {
 export const TOUR_WAYPOINTS = [
   { stage: "Entrance Foyer (4'11\" × 5'6\")", dur: 2.6, pos: [7.55, EYE_HEIGHT, -1.25], look: [7.55, 1.45, 2.2] },
   { stage: "Living & Dining Hall (23'5\" × 13'0\")", dur: 3.4, pos: [6.80, EYE_HEIGHT, 0.55], look: [5.55, 1.05, 2.25] },
-  { stage: 'Living Lounge & Sliding Deck View', dur: 3.2, pos: [6.45, EYE_HEIGHT, 1.95], look: [8.85, 1.05, 2.40] },
+  { stage: 'Living Lounge & Sliding Deck View', dur: 3.2, pos: [6.45, EYE_HEIGHT, 1.95], look: [9.8, 1.05, 2.35] },
   { stage: "Deck / Balcony (23'5\" × 4'6\")", dur: 3.2, pos: [7.15, EYE_HEIGHT, 4.68], look: [5.25, 1.05, 4.82] },
   { stage: "Kitchen & Utility (12'10\" × 7'11\")", dur: 3.2, pos: [4.55, EYE_HEIGHT, -0.35], look: [2.75, 1.05, -1.65] },
   { stage: 'Master Suite Bed-2 — Hydraulic Storage Lift', dur: 4.0, pos: [12.85, EYE_HEIGHT + 0.1, -0.25], look: [15.45, 0.85, -0.82], trigger: { id: 'f_master_bed', isOpen: true } },
@@ -338,8 +338,8 @@ export const FLOOR_PLANS = {
     fpsSpawn: [7.60, EYE_HEIGHT, -1.05],
     fpsYaw: Math.PI,
     deckRail: { southX1: 3.747, southX2: 10.884, southZ: 5.48, eastX: 10.88, eastZ1: 4.133, eastZ2: 5.505 },
-    rug: { x: 8.65, z: 1.85, w: 2.75, d: 2.05 },
-    diningLight: [5.55, 2.05],
+    rug: { x: 9.15, z: 2.25, w: 2.45, d: 2.25 },
+    diningLight: [5.15, 2.15],
     walkIn: { x1: 12.212, x2: 13.787, z1: -4.692, z2: -2.812 },
     kitchenSpecs: {
       upperCab: { x: 5.24, y: 1.88, z: -1.34, w: 0.36, h: 0.72, d: 2.32 },
@@ -405,8 +405,8 @@ export const FLOOR_PLANS = {
     fpsSpawn: [4.88, EYE_HEIGHT, -0.95],
     fpsYaw: Math.PI,
     deckRail: { southX1: 0.0, southX2: 5.49, southZ: 5.02, eastX: 5.49, eastZ1: 3.82, eastZ2: 5.04 },
-    rug: { x: 2.75, z: 1.85, w: 2.35, d: 1.75 },
-    diningLight: [1.35, 1.05],
+    rug: { x: 4.05, z: 2.25, w: 2.0, d: 1.9 },
+    diningLight: [1.15, 1.45],
     walkIn: null,
     kitchenSpecs: {
       upperCab: { x: 1.18, y: 1.88, z: -2.25, w: 2.15, h: 0.72, d: 0.36 },
@@ -594,19 +594,19 @@ export function getItemWorldAABB(itemState) {
 // Default Furniture (Sample 1 — Smart Space-Saver Family 3BHK)
 // ============================================================
 export const DEFAULT_FURNITURE = [
-  // Living & Dining
-  { id: 'f_dining_tbl', type: 'dining_table', room: 'living', x: 5.55, z: 2.05, rotY: 0 },
-  { id: 'f_dchair_1', type: 'dining_chair', room: 'living', x: 5.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
-  { id: 'f_dchair_2', type: 'dining_chair', room: 'living', x: 5.55, z: 1.46, rotY: 0, parentGroup: 'dining' },
-  { id: 'f_dchair_3', type: 'dining_chair', room: 'living', x: 6.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
-  { id: 'f_dchair_4', type: 'dining_chair', room: 'living', x: 5.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 'f_dchair_5', type: 'dining_chair', room: 'living', x: 5.55, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 'f_dchair_6', type: 'dining_chair', room: 'living', x: 6.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 'f_sofa_living', type: 'sofa_3seater', room: 'living', x: 8.65, z: 0.56, rotY: 0, isOpen: false, label: 'Living 3-Seater Sofa-Bed' },
-  { id: 'f_coffee_tbl', type: 'coffee_table', room: 'living', x: 8.65, z: 1.72, rotY: 0 },
-  { id: 'f_lounge_1', type: 'lounge_chair', room: 'living', x: 7.38, z: 1.85, rotY: Math.PI * 0.48 },
-  { id: 'f_lounge_2', type: 'lounge_chair', room: 'living', x: 9.95, z: 1.85, rotY: -Math.PI * 0.48 },
-  { id: 'f_tv_console', type: 'tv_console', room: 'living', x: 8.65, z: 3.45, rotY: Math.PI },
+  // Living & Dining (TV flush on East solid wall; South Deck path 100% open)
+  { id: 'f_dining_tbl', type: 'dining_table', room: 'living', x: 5.15, z: 2.15, rotY: 0 },
+  { id: 'f_dchair_1', type: 'dining_chair', room: 'living', x: 4.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+  { id: 'f_dchair_2', type: 'dining_chair', room: 'living', x: 5.15, z: 1.56, rotY: 0, parentGroup: 'dining' },
+  { id: 'f_dchair_3', type: 'dining_chair', room: 'living', x: 5.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+  { id: 'f_dchair_4', type: 'dining_chair', room: 'living', x: 4.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'f_dchair_5', type: 'dining_chair', room: 'living', x: 5.15, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'f_dchair_6', type: 'dining_chair', room: 'living', x: 5.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 'f_sofa_living', type: 'sofa_3seater', room: 'living', x: 7.62, z: 2.02, rotY: Math.PI / 2, isOpen: false, label: 'Living 3-Seater Sofa-Bed' },
+  { id: 'f_coffee_tbl', type: 'coffee_table', room: 'living', x: 9.05, z: 2.25, rotY: Math.PI / 2 },
+  { id: 'f_lounge_1', type: 'lounge_chair', room: 'living', x: 8.65, z: 0.55, rotY: 0.22, parentGroup: 'lounge_pair' },
+  { id: 'f_lounge_2', type: 'lounge_chair', room: 'living', x: 9.75, z: 0.55, rotY: -0.32, parentGroup: 'lounge_pair' },
+  { id: 'f_tv_console', type: 'tv_console', room: 'living', x: 10.66, z: 2.50, rotY: -Math.PI / 2 },
 
   // Deck
   { id: 'f_deck_ch1', type: 'outdoor_chair', room: 'deck', x: 6.10, z: 4.80, rotY: Math.PI * 0.35 },
@@ -671,16 +671,16 @@ const BED3_WFH_OFFICE = [
 ];
 
 const LIVING_ENTERTAINER = [
-  { id: 's3_dining_tbl', type: 'dining_table', room: 'living', x: 5.55, z: 2.05, rotY: 0 },
-  { id: 's3_dc1', type: 'dining_chair', room: 'living', x: 5.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
-  { id: 's3_dc2', type: 'dining_chair', room: 'living', x: 5.55, z: 1.46, rotY: 0, parentGroup: 'dining' },
-  { id: 's3_dc3', type: 'dining_chair', room: 'living', x: 6.05, z: 1.46, rotY: 0, parentGroup: 'dining' },
-  { id: 's3_dc4', type: 'dining_chair', room: 'living', x: 5.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 's3_dc5', type: 'dining_chair', room: 'living', x: 5.55, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 's3_dc6', type: 'dining_chair', room: 'living', x: 6.05, z: 2.64, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 's3_sectional', type: 'l_sectional_sofa', room: 'living', x: 8.72, z: 0.96, rotY: 0, label: 'L-Shaped Sectional (260×165)' },
-  { id: 's3_coffee', type: 'coffee_table', room: 'living', x: 8.65, z: 2.15, rotY: 0 },
-  { id: 's3_tv', type: 'tv_console', room: 'living', x: 8.65, z: 3.48, rotY: Math.PI },
+  { id: 's3_dining_tbl', type: 'dining_table', room: 'living', x: 5.15, z: 2.15, rotY: 0 },
+  { id: 's3_dc1', type: 'dining_chair', room: 'living', x: 4.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+  { id: 's3_dc2', type: 'dining_chair', room: 'living', x: 5.15, z: 1.56, rotY: 0, parentGroup: 'dining' },
+  { id: 's3_dc3', type: 'dining_chair', room: 'living', x: 5.65, z: 1.56, rotY: 0, parentGroup: 'dining' },
+  { id: 's3_dc4', type: 'dining_chair', room: 'living', x: 4.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 's3_dc5', type: 'dining_chair', room: 'living', x: 5.15, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 's3_dc6', type: 'dining_chair', room: 'living', x: 5.65, z: 2.74, rotY: Math.PI, parentGroup: 'dining' },
+  { id: 's3_sectional', type: 'l_sectional_sofa', room: 'living', x: 8.10, z: 2.08, rotY: Math.PI / 2, label: 'L-Shaped Sectional (260×165)' },
+  { id: 's3_coffee', type: 'coffee_table', room: 'living', x: 9.40, z: 2.58, rotY: Math.PI / 2 },
+  { id: 's3_tv', type: 'tv_console', room: 'living', x: 10.66, z: 2.45, rotY: -Math.PI / 2 },
 ];
 
 const DECK_GREEN_LOUNGE = [
@@ -692,17 +692,17 @@ const DECK_GREEN_LOUNGE = [
 ];
 
 const SAMPLE_4_2BHK_ITEMS = [
-  // Living & Dining (0..5.49, 0..3.66)
-  { id: 'b2_dining', type: 'dining_table', room: 'living_2', x: 1.35, z: 1.05, rotY: 0 },
-  { id: 'b2_dc1', type: 'dining_chair', room: 'living_2', x: 0.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
-  { id: 'b2_dc2', type: 'dining_chair', room: 'living_2', x: 1.35, z: 0.48, rotY: 0, parentGroup: 'dining' },
-  { id: 'b2_dc3', type: 'dining_chair', room: 'living_2', x: 1.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
-  { id: 'b2_dc4', type: 'dining_chair', room: 'living_2', x: 0.85, z: 1.62, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 'b2_dc5', type: 'dining_chair', room: 'living_2', x: 1.85, z: 1.62, rotY: Math.PI, parentGroup: 'dining' },
-  { id: 'b2_sofa', type: 'sofa_3seater', room: 'living_2', x: 3.85, z: 0.56, rotY: 0, isOpen: false },
-  { id: 'b2_coffee', type: 'coffee_table', room: 'living_2', x: 3.85, z: 1.68, rotY: 0 },
-  { id: 'b2_lounge', type: 'lounge_chair', room: 'living_2', x: 2.55, z: 2.35, rotY: Math.PI * 0.45 },
-  { id: 'b2_tv', type: 'tv_console', room: 'living_2', x: 3.85, z: 3.22, rotY: Math.PI },
+  // Living & Dining (0..5.49, 0..3.66 — TV on East solid wall, Balcony path open)
+  { id: 'b2_dining', type: 'dining_table', room: 'living_2', x: 1.15, z: 1.45, rotY: Math.PI / 2 },
+  { id: 'b2_dc1', type: 'dining_chair', room: 'living_2', x: 0.60, z: 0.95, rotY: Math.PI / 2, parentGroup: 'dining' },
+  { id: 'b2_dc2', type: 'dining_chair', room: 'living_2', x: 0.60, z: 1.45, rotY: Math.PI / 2, parentGroup: 'dining' },
+  { id: 'b2_dc3', type: 'dining_chair', room: 'living_2', x: 0.60, z: 1.95, rotY: Math.PI / 2, parentGroup: 'dining' },
+  { id: 'b2_dc4', type: 'dining_chair', room: 'living_2', x: 1.70, z: 0.95, rotY: -Math.PI / 2, parentGroup: 'dining' },
+  { id: 'b2_dc5', type: 'dining_chair', room: 'living_2', x: 1.70, z: 1.95, rotY: -Math.PI / 2, parentGroup: 'dining' },
+  { id: 'b2_sofa', type: 'sofa_3seater', room: 'living_2', x: 3.05, z: 2.15, rotY: Math.PI / 2, isOpen: false },
+  { id: 'b2_coffee', type: 'coffee_table', room: 'living_2', x: 4.18, z: 2.15, rotY: Math.PI / 2 },
+  { id: 'b2_lounge', type: 'lounge_chair', room: 'living_2', x: 4.15, z: 0.55, rotY: -0.25 },
+  { id: 'b2_tv', type: 'tv_console', room: 'living_2', x: 5.26, z: 2.55, rotY: -Math.PI / 2 },
   // Balcony
   { id: 'b2_out1', type: 'outdoor_chair', room: 'deck_2', x: 1.85, z: 4.42, rotY: Math.PI * 0.35 },
   { id: 'b2_outtbl', type: 'outdoor_side_table', room: 'deck_2', x: 2.75, z: 4.45, rotY: 0 },
@@ -873,12 +873,12 @@ export const ROOM_PRESET_LIBRARY = {
       id: 'l2_sectional',
       name: 'Cozy L-Sectional Lounge',
       items: [
-        { id: 'l2s_din', type: 'dining_table', room: 'living_2', x: 1.35, z: 1.05, rotY: 0 },
-        { id: 'l2s_c1', type: 'dining_chair', room: 'living_2', x: 0.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
-        { id: 'l2s_c2', type: 'dining_chair', room: 'living_2', x: 1.85, z: 0.48, rotY: 0, parentGroup: 'dining' },
-        { id: 'l2s_c3', type: 'dining_chair', room: 'living_2', x: 1.35, z: 1.62, rotY: Math.PI, parentGroup: 'dining' },
-        { id: 'l2s_sec', type: 'l_sectional_sofa', room: 'living_2', x: 3.90, z: 0.92, rotY: 0 },
-        { id: 'l2s_tv', type: 'tv_console', room: 'living_2', x: 3.85, z: 3.22, rotY: Math.PI },
+        { id: 'l2s_din', type: 'dining_table', room: 'living_2', x: 1.15, z: 1.45, rotY: Math.PI / 2 },
+        { id: 'l2s_c1', type: 'dining_chair', room: 'living_2', x: 0.60, z: 0.95, rotY: Math.PI / 2, parentGroup: 'dining' },
+        { id: 'l2s_c2', type: 'dining_chair', room: 'living_2', x: 0.60, z: 1.95, rotY: Math.PI / 2, parentGroup: 'dining' },
+        { id: 'l2s_c3', type: 'dining_chair', room: 'living_2', x: 1.70, z: 1.45, rotY: -Math.PI / 2, parentGroup: 'dining' },
+        { id: 'l2s_sec', type: 'l_sectional_sofa', room: 'living_2', x: 3.30, z: 2.10, rotY: Math.PI / 2 },
+        { id: 'l2s_tv', type: 'tv_console', room: 'living_2', x: 5.26, z: 2.55, rotY: -Math.PI / 2 },
       ],
     },
   ],
