@@ -9,7 +9,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Cpath d='M12 30L32 14l20 16v20H12V30z' fill='none' stroke='%23f59e0b' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='25' y='34' width='14' height='16' fill='%2338bdf8' rx='2'/%3E%3C/svg%3E"
   />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
   <script type="importmap">
     {
       "imports": {
@@ -35,8 +35,8 @@
         <button class="tool-btn accent-warm" id="btn-open-samples" title="Open Sample Designs & Editable Presets Gallery">
           Sample Designs ▾
         </button>
-        <button class="tool-btn living-opts-pill active" id="btn-living-options" title="Compare 5 neat, spacious, high-storage Living Room layouts">
-          ✨ Living Options (5)
+        <button class="tool-btn living-opts-pill active" id="btn-living-options" title="Browse curated design options for Living, Deck, Kitchen & Utility, Master, Kids' & Bed-3">
+          ✨ Room Options
         </button>
         <button class="tool-btn icon-only" id="btn-undo" title="Undo (Ctrl+Z)" disabled>↶</button>
         <button class="tool-btn icon-only" id="btn-redo" title="Redo (Ctrl+Y)" disabled>↷</button>
@@ -55,11 +55,8 @@
         <button class="tool-btn" id="btn-lighting" title="Toggle Daylight / Warm Evening">
           <span class="icon">☀</span> <span id="lighting-label">Daylight</span>
         </button>
-        <button class="tool-btn active" id="btn-dimensions" title="Toggle live W×D×H labels">
-          Dimensions
-        </button>
-        <button class="tool-btn active" id="btn-clearances" title="Highlight walking clearances under 3 ft (90 cm)">
-          Clearance &lt; 3 ft
+        <button class="tool-btn" id="btn-dimensions" title="Choose which dimensions or clearances to populate">
+          Dimensions ▾
         </button>
       </div>
 
@@ -127,22 +124,36 @@
           </div>
         </div>
 
-        <!-- Floating Living Room Options Bar (5 Storage-Rich Spacious Concepts) -->
-        <div id="living-options-bar" class="hidden" aria-label="Living Room Setup Options">
+        <!-- Opt-In Dimensions & Clearances Popover -->
+        <div id="dimensions-popover" class="hidden" aria-label="Dimension Overlay Options">
+          <div class="dp-title">Populate Dimensions</div>
+          <label class="dp-row"><input type="checkbox" id="chk-dim-room" /><span>Room Dimensions (ft &amp; cm)</span></label>
+          <label class="dp-row"><input type="checkbox" id="chk-dim-furn" /><span>All Furniture Dimensions</span></label>
+          <label class="dp-row"><input type="checkbox" id="chk-dim-selected" checked /><span>Selected Item Only</span></label>
+          <label class="dp-row"><input type="checkbox" id="chk-dim-clearance" /><span>Tight Clearances (&lt; 3 ft)</span></label>
+          <div class="dp-actions">
+            <button class="action-btn small primary" id="btn-dim-all">Show All</button>
+            <button class="action-btn small" id="btn-dim-clean">Clean View</button>
+          </div>
+        </div>
+
+        <!-- Floating All-Room Options Bar (Living, Deck, Kitchen, Master, Kids', Bed-3) -->
+        <div id="living-options-bar" class="hidden" aria-label="All-Room Design Options">
           <div class="lo-header">
             <div>
-              <div class="lo-kicker">LIVING &amp; DINING · 23'5" × 13'0"</div>
+              <div class="lo-kicker" id="lo-kicker">LIVING &amp; DINING · 23'5" × 13'0"</div>
               <div class="lo-title" id="lo-title">Choose a Storage-Rich Spacious Setup</div>
             </div>
-            <button id="lo-close" class="fi-close-btn" title="Close Living Options">×</button>
+            <button id="lo-close" class="fi-close-btn" title="Close Room Options">×</button>
           </div>
+          <div class="lo-room-tabs" id="lo-room-tabs"></div>
           <div class="lo-pills" id="lo-pills"></div>
           <div class="lo-meta">
             <span class="lo-tag" id="lo-tag">High Storage · Airy Minimalist</span>
             <p class="lo-summary" id="lo-summary"></p>
           </div>
           <div class="lo-actions">
-            <button id="lo-toggle-storage" class="action-btn small primary">Open / Close Hidden Storage</button>
+            <button id="lo-toggle-storage" class="action-btn small primary">Open / Close Room Storage</button>
           </div>
         </div>
 
@@ -215,7 +226,7 @@
             <button class="action-btn small" id="btn-open-all-conv">Open All</button>
             <button class="action-btn small" id="btn-fold-all-conv">Fold All</button>
             <label class="toggle-chip">
-              <input type="checkbox" id="chk-guides" checked />
+              <input type="checkbox" id="chk-guides" />
               <span>Clearance Guides</span>
             </label>
           </div>
@@ -263,6 +274,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=4"></script>
+  <script type="module" src="./src/main.js?v=5"></script>
 </body>
 </html>

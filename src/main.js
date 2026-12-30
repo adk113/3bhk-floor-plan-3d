@@ -14,12 +14,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   FLOOR_PLANS, BUILD_STAGES, COLOR_SWATCHES, FURNITURE_CATALOG,
-  SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, EYE_HEIGHT,
+  SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, ROOM_DESIGN_OPTIONS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js?v=4';
-import { buildArchitecture } from './architecture.js?v=4';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=4';
+} from './layout_math.js?v=5';
+import { buildArchitecture } from './architecture.js?v=5';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=5';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
 
@@ -48,15 +48,32 @@ const roomPillsContainer = document.getElementById('room-pills-container');
 const roomSwapWrap = document.getElementById('room-swap-wrap');
 const roomSwapSelect = document.getElementById('room-swap-select');
 
-// Living Room Options comparison bar refs
+// All-Room Options panel refs
 const btnLivingOptions = document.getElementById('btn-living-options');
 const livingOptionsBar = document.getElementById('living-options-bar');
+const loKicker = document.getElementById('lo-kicker');
+const loRoomTabs = document.getElementById('lo-room-tabs');
 const loPills = document.getElementById('lo-pills');
 const loTitle = document.getElementById('lo-title');
 const loTag = document.getElementById('lo-tag');
 const loSummary = document.getElementById('lo-summary');
 const loToggleStorage = document.getElementById('lo-toggle-storage');
-let activeLivingOptionId = LIVING_OPTIONS[0].id;
+let activeOptionsRoomKey = 'living';
+const activeOptionByRoom = {
+  living: ROOM_DESIGN_OPTIONS.living.options[0].id,
+  deck: ROOM_DESIGN_OPTIONS.deck.options[0].id,
+  kitchen: ROOM_DESIGN_OPTIONS.kitchen.options[0].id,
+  bedroom2: ROOM_DESIGN_OPTIONS.bedroom2.options[0].id,
+  bedroom1: ROOM_DESIGN_OPTIONS.bedroom1.options[0].id,
+  bedroom3: ROOM_DESIGN_OPTIONS.bedroom3.options[0].id,
+};
+
+// Dimensions opt-in popover refs
+const dimPopover = document.getElementById('dimensions-popover');
+const chkDimRoom = document.getElementById('chk-dim-room');
+const chkDimFurn = document.getElementById('chk-dim-furn');
+const chkDimSelected = document.getElementById('chk-dim-selected');
+const chkDimClearance = document.getElementById('chk-dim-clearance');
 
 // Floating inspector refs
 const fiEl = document.getElementById('floating-inspector');
@@ -176,9 +193,11 @@ scene.add(selectionRing);
 // ============================================================
 let viewMode = 'dollhouse';
 let isEvening = false;
-let showDimensions = true;
-let showClearances = true;
-let showGuides = true;
+let showRoomDims = false;
+let showFurnDims = false;
+let showSelectedDim = true;
+let showClearances = false;
+let showGuides = false;
 let gridSnapEnabled = true;
 let currentStage = 6;
 let buildPlayTimer = null;
@@ -799,20 +818,38 @@ function updateRoomSwapDropdown() {
 }
 
 function renderLivingOptionsBar() {
-  const opt = LIVING_OPTIONS.find((o) => o.id === activeLivingOptionId) || LIVING_OPTIONS[0];
+  const group = ROOM_DESIGN_OPTIONS[activeOptionsRoomKey] || ROOM_DESIGN_OPTIONS.living;
+  const activeOptId = activeOptionByRoom[activeOptionsRoomKey] || group.options[0].id;
+  const opt = group.options.find((o) => o.id === activeOptId) || group.options[0];
+
+  loKicker.textContent = group.title;
   loTitle.textContent = opt.name;
   loTag.textContent = opt.storageTag;
   loSummary.textContent = opt.summary;
+
+  loRoomTabs.innerHTML = '';
+  for (const [key, g] of Object.entries(ROOM_DESIGN_OPTIONS)) {
+    const t = document.createElement('button');
+    t.className = 'lo-room-tab' + (key === activeOptionsRoomKey ? ' active' : '');
+    t.textContent = g.label;
+    t.addEventListener('click', () => {
+      activeOptionsRoomKey = key;
+      renderLivingOptionsBar();
+      jumpToRoomPreset(key, true);
+    });
+    loRoomTabs.appendChild(t);
+  }
+
   loPills.innerHTML = '';
-  for (const o of LIVING_OPTIONS) {
+  for (const o of group.options) {
     const b = document.createElement('button');
-    b.className = 'lo-pill' + (o.id === activeLivingOptionId ? ' active' : '');
+    b.className = 'lo-pill' + (o.id === activeOptId ? ' active' : '');
     b.textContent = o.shortTitle;
     b.addEventListener('click', () => {
-      activeLivingOptionId = o.id;
-      applyRoomPreset('living', o.id);
+      activeOptionByRoom[activeOptionsRoomKey] = o.id;
+      applyRoomPreset(activeOptionsRoomKey, o.id);
       renderLivingOptionsBar();
-      jumpToRoomPreset('living', true);
+      jumpToRoomPreset(activeOptionsRoomKey, true);
     });
     loPills.appendChild(b);
   }
@@ -828,24 +865,26 @@ function toggleLivingOptionsBar(forceShow = null) {
   btnLivingOptions.classList.toggle('active', shouldShow);
   if (shouldShow) {
     renderLivingOptionsBar();
-    jumpToRoomPreset('living', true);
+    jumpToRoomPreset(activeOptionsRoomKey, true);
   }
 }
 
 btnLivingOptions.addEventListener('click', () => toggleLivingOptionsBar());
 document.getElementById('lo-close').addEventListener('click', () => toggleLivingOptionsBar(false));
 loToggleStorage.addEventListener('click', () => {
-  const livConvs = furnitureItems.filter((it) => it.room === 'living' && getCatalogItem(it.type)?.convertible);
-  if (!livConvs.length) {
-    showToast('No hidden convertible storage items in this living option');
+  const group = ROOM_DESIGN_OPTIONS[activeOptionsRoomKey] || ROOM_DESIGN_OPTIONS.living;
+  const targetRooms = group.rooms || [activeOptionsRoomKey];
+  const convs = furnitureItems.filter((it) => targetRooms.includes(it.room) && getCatalogItem(it.type)?.convertible);
+  if (!convs.length) {
+    showToast('No convertible storage items in this room option');
     return;
   }
-  const anyClosed = livConvs.some((it) => !it.isOpen);
-  livConvs.forEach((it) => { it.isOpen = anyClosed; });
+  const anyClosed = convs.some((it) => !it.isOpen);
+  convs.forEach((it) => { it.isOpen = anyClosed; });
   renderConvertiblesTab();
   renderInspectorTab();
   syncFloatingInspector();
-  showToast(anyClosed ? 'Opening hidden living storage (coffee table / bench / sofa-bed)…' : 'Closing living hidden storage…');
+  showToast(anyClosed ? 'Opening hidden room storage…' : 'Closing hidden room storage…');
 });
 
 function applyRoomPreset(roomId, presetId) {
@@ -853,11 +892,12 @@ function applyRoomPreset(roomId, presetId) {
   const chosen = list?.find((p) => p.id === presetId);
   if (!chosen) return;
   pushHistory();
-  const kept = furnitureItems.filter((it) => it.room !== roomId);
+  const replaceRooms = chosen.rooms || [roomId];
+  const kept = furnitureItems.filter((it) => !replaceRooms.includes(it.room));
   const fresh = chosen.items.map((it) => ({ ...it, id: `${it.id}_${++uidCounter}` }));
   loadFurniture([...kept, ...fresh], true);
   setBuildStage(Math.max(currentStage, 5), false);
-  showToast(`Swapped room sample: ${chosen.name}`);
+  showToast(`Applied: ${chosen.name}`);
 }
 
 roomSwapSelect.addEventListener('change', () => {
@@ -1041,8 +1081,8 @@ function setViewMode(mode) {
     planControls.zoom = 1.0;
     orthoCam.updateProjectionMatrix();
     planControls.update();
-    showDimensions = true;
-    document.getElementById('btn-dimensions').classList.add('active');
+    showRoomDims = true;
+    syncDimensionCheckboxes();
     viewportHint.textContent = '2D Dimensioned Plan View · Drag to pan · Scroll to zoom · Click furniture to edit';
     updateSelectionVisual();
     syncFloatingInspector();
@@ -1227,10 +1267,9 @@ function jumpToRoomPreset(roomKey, switchDollhouse = true) {
   activeRoomKey = roomKey;
   document.querySelectorAll('.room-pill').forEach((p) => p.classList.toggle('active', p.dataset.room === roomKey));
   updateRoomSwapDropdown();
-  if (roomKey === 'living' && activePlan.id === '3bhk_unit02') {
-    livingOptionsBar.classList.remove('hidden');
-    btnLivingOptions.classList.add('active');
-    renderLivingOptionsBar();
+  if (ROOM_DESIGN_OPTIONS[roomKey] && activePlan.id === '3bhk_unit02') {
+    activeOptionsRoomKey = roomKey;
+    if (!livingOptionsBar.classList.contains('hidden')) renderLivingOptionsBar();
   }
 
   if (switchDollhouse && viewMode === 'fps') setViewMode('dollhouse');
@@ -1394,9 +1433,18 @@ function upsertLabel(key, className, content, x, y) {
   el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
 }
 
+function syncDimensionCheckboxes() {
+  chkDimRoom.checked = showRoomDims;
+  chkDimFurn.checked = showFurnDims;
+  chkDimSelected.checked = showSelectedDim;
+  chkDimClearance.checked = showClearances;
+  const anyOn = showRoomDims || showFurnDims || showClearances;
+  document.getElementById('btn-dimensions').classList.toggle('active', anyOn);
+}
+
 function updateDimensionOverlay() {
-  const hideAll = (!showDimensions && !showClearances) || viewMode === 'fps' || tourState.active;
-  if (hideAll) {
+  const wantAny = showRoomDims || showFurnDims || (showSelectedDim && selectedId) || showClearances;
+  if (!wantAny || viewMode === 'fps' || tourState.active) {
     if (dimOverlay.style.display !== 'none') dimOverlay.style.display = 'none';
     return;
   }
@@ -1413,7 +1461,7 @@ function updateDimensionOverlay() {
     return [(projVec.x * 0.5 + 0.5) * w, (-projVec.y * 0.5 + 0.5) * h];
   };
 
-  if (showDimensions) {
+  if (showRoomDims) {
     for (const r of activePlan.rooms) {
       if (r.isSubSpace || !r.labelPos) continue;
       const sc = toScreen(r.labelPos[0], r.labelPos[1] + 0.15, r.labelPos[2]);
@@ -1423,12 +1471,13 @@ function updateDimensionOverlay() {
       seen.add(key);
       upsertLabel(key, 'dim-label-room', `<strong>${r.shortName}</strong><span>${dims.ft} · ${dims.cm}</span>`, sc[0], sc[1]);
     }
+  }
 
+  if (showFurnDims || (showSelectedDim && selectedId)) {
     for (const it of furnitureItems) {
       if ((it.buildStage || 5) > currentStage) continue;
       const isSelected = it.id === selectedId;
-      const showAlways = ['dining_table', 'sofa_3seater', 'l_sectional_sofa', 'hydraulic_king_bed', 'hydraulic_queen_bed', 'murphy_bed_single', 'murphy_bed_queen', 'sofa_cum_bed', 'drop_leaf_table', 'loft_bed_son', 'split_wardrobe', 'tv_storage_wall', 'crockery_tall_unit'].includes(it.type);
-      if (!isSelected && !showAlways) continue;
+      if (!showFurnDims && !(showSelectedDim && isSelected)) continue;
       const aabb = getItemWorldAABB(it);
       const sc = toScreen(aabb.cx, aabb.maxY + 0.22, aabb.cz);
       if (!sc || sc[0] < 0 || sc[0] > w || sc[1] < 0 || sc[1] > h) continue;
@@ -1811,13 +1860,26 @@ document.getElementById('btn-view-plan2d').addEventListener('click', () => setVi
 document.getElementById('btn-view-fps').addEventListener('click', () => setViewMode('fps'));
 document.getElementById('btn-lighting').addEventListener('click', () => setLighting(!isEvening));
 document.getElementById('btn-dimensions').addEventListener('click', (e) => {
-  showDimensions = !showDimensions;
-  e.currentTarget.classList.toggle('active', showDimensions);
+  e.stopPropagation();
+  dimPopover.classList.toggle('hidden');
 });
-document.getElementById('btn-clearances').addEventListener('click', (e) => {
-  showClearances = !showClearances;
-  e.currentTarget.classList.toggle('active', showClearances);
-  refreshClearances();
+dimPopover.addEventListener('click', (e) => e.stopPropagation());
+window.addEventListener('click', () => dimPopover.classList.add('hidden'));
+
+chkDimRoom.addEventListener('change', () => { showRoomDims = chkDimRoom.checked; syncDimensionCheckboxes(); });
+chkDimFurn.addEventListener('change', () => { showFurnDims = chkDimFurn.checked; syncDimensionCheckboxes(); });
+chkDimSelected.addEventListener('change', () => { showSelectedDim = chkDimSelected.checked; syncDimensionCheckboxes(); });
+chkDimClearance.addEventListener('change', () => { showClearances = chkDimClearance.checked; syncDimensionCheckboxes(); refreshClearances(); });
+clearanceSummary.addEventListener('click', () => { showClearances = !showClearances; syncDimensionCheckboxes(); refreshClearances(); showToast(showClearances ? 'Showing tight clearances (< 3 ft)' : 'Tight clearances hidden'); });
+
+document.getElementById('btn-dim-all').addEventListener('click', () => {
+  showRoomDims = true; showFurnDims = true; showSelectedDim = true; showClearances = true;
+  syncDimensionCheckboxes(); refreshClearances();
+});
+document.getElementById('btn-dim-clean').addEventListener('click', () => {
+  showRoomDims = false; showFurnDims = false; showSelectedDim = true; showClearances = false;
+  syncDimensionCheckboxes(); refreshClearances();
+  dimPopover.classList.add('hidden');
 });
 document.getElementById('btn-render-photo').addEventListener('click', capturePhoto1080p);
 document.getElementById('btn-render-video').addEventListener('click', startWalkthroughVideo);
@@ -1880,6 +1942,7 @@ loadFurniture(SAMPLE_PRESETS[0].items);
 renderCatalogTab();
 setLighting(false);
 setBuildStage(6, false);
+syncDimensionCheckboxes();
 updateHistoryButtons();
 renderLivingOptionsBar();
 livingOptionsBar.classList.remove('hidden');

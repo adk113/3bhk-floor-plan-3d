@@ -96,8 +96,8 @@ export function getVitrifiedTileMaterial(repeatX = 4, repeatY = 3) {
   const mat = new THREE.MeshStandardMaterial({
     map: finalizeTexture(c, repeatX, repeatY, true),
     roughnessMap: finalizeTexture(rc, repeatX, repeatY, false),
-    roughness: 0.42,
-    metalness: 0.04,
+    roughness: 0.24,
+    metalness: 0.08,
   });
   cache.set(key, mat);
   return mat;
@@ -156,8 +156,8 @@ export function getWoodFloorMaterial(repeatX = 3, repeatY = 3, tint = '#b9895b')
   const mat = new THREE.MeshStandardMaterial({
     map: finalizeTexture(c, repeatX, repeatY, true),
     roughnessMap: finalizeTexture(rc, repeatX, repeatY, false),
-    roughness: 0.62,
-    metalness: 0.03,
+    roughness: 0.48,
+    metalness: 0.04,
   });
   cache.set(key, mat);
   return mat;
@@ -270,6 +270,52 @@ export function getGraniteMaterial() {
     map: finalizeTexture(c, 2, 1, true),
     roughness: 0.28,
     metalness: 0.12,
+  });
+  cache.set(key, mat);
+  return mat;
+}
+
+export function getContactShadowMaterial() {
+  const key = 'contact_shadow';
+  if (cache.has(key)) return cache.get(key);
+  const c = makeCanvas(128, 128);
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+  g.addColorStop(0, 'rgba(15, 18, 22, 0.34)');
+  g.addColorStop(0.55, 'rgba(15, 18, 22, 0.14)');
+  g.addColorStop(1, 'rgba(15, 18, 22, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  cache.set(key, mat);
+  return mat;
+}
+
+export function getWovenRugMaterial() {
+  const key = 'woven_rug';
+  if (cache.has(key)) return cache.get(key);
+  const c = makeCanvas(256, 256);
+  const ctx = c.getContext('2d');
+  const rand = seededRand(909);
+  ctx.fillStyle = '#e5dfd5';
+  ctx.fillRect(0, 0, 256, 256);
+  // Subtle geometric Scandinavian woven motif
+  ctx.strokeStyle = 'rgba(138, 120, 98, 0.25)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 256; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 32, 32); ctx.lineTo(i, 64); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(i, 128); ctx.lineTo(i + 32, 160); ctx.lineTo(i, 192); ctx.stroke();
+  }
+  for (let i = 0; i < 1200; i++) {
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,250,242,0.22)' : 'rgba(130,115,96,0.16)';
+    ctx.fillRect(rand() * 256, rand() * 256, 2 + rand() * 4, 1);
+  }
+  const mat = new THREE.MeshStandardMaterial({
+    map: finalizeTexture(c, 2, 2, true),
+    roughness: 0.96,
+    metalness: 0.0,
   });
   cache.set(key, mat);
   return mat;

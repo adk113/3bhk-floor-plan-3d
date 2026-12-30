@@ -420,6 +420,37 @@ html, body {
 .lo-summary { font-size: 10.8px; color: #e2e8f0; line-height: 1.4; }
 .lo-actions { display: flex; gap: 6px; }
 
+.lo-room-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.lo-room-tab {
+  appearance: none; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72);
+  color: var(--text-dim); padding: 4px 4px; border-radius: 6px;
+  font-size: 10px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.lo-room-tab:hover { color: #fff; border-color: var(--border-strong); }
+.lo-room-tab.active {
+  background: rgba(56, 189, 248, 0.24); border-color: var(--accent); color: #fff;
+}
+
+/* Opt-In Dimensions Popover */
+#dimensions-popover {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  width: 244px; background: rgba(11, 17, 25, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 10px;
+  padding: 10px 12px; z-index: 24;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.dp-title { font-size: 11px; font-weight: 700; color: #bae6fd; text-transform: uppercase; letter-spacing: 0.05em; }
+.dp-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #e2e8f0; cursor: pointer; }
+.dp-row input { accent-color: var(--accent); cursor: pointer; }
+.dp-actions { display: flex; gap: 6px; margin-top: 2px; }
+.dp-actions .action-btn { flex: 1; }
+
+.clearance-badge { cursor: pointer; }
+
 .hidden { display: none !important; }
 
 .tab-panel::-webkit-scrollbar, #topbar::-webkit-scrollbar, #room-strip::-webkit-scrollbar, .drawer-body::-webkit-scrollbar {

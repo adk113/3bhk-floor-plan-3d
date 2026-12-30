@@ -8,8 +8,8 @@
  * - Stage 1–6 build metadata (userData.buildStage)
  */
 import * as THREE from 'three';
-import { getCatalogItem, cm } from './layout_math.js?v=4';
-import { getFabricMaterial, getWoodLaminateMaterial } from './textures.js?v=4';
+import { getCatalogItem, cm } from './layout_math.js?v=5';
+import { getFabricMaterial, getWoodLaminateMaterial, getContactShadowMaterial } from './textures.js?v=5';
 
 function box(parent, w, h, d, x, y, z, mat, cast = true, receive = true, tintable = false) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -506,6 +506,102 @@ export function createFurnitureMesh(itemState) {
       break;
     }
 
+    case 'washer_dryer_tower': {
+      const { w, d, h } = spec;
+      box(content, w, h, d, 0, h / 2, 0, whiteCab, true, true, true);
+      // Seam dividing lower washer & stacked upper dryer
+      box(content, w - 0.02, 0.03, 0.02, 0, h * 0.49, d / 2 + 0.006, slateMetal, false, false);
+      for (const cy of [h * 0.24, h * 0.74]) {
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.04, 22), slateMetal);
+        drum.rotation.x = Math.PI / 2; drum.position.set(0, cy, d / 2 + 0.01); content.add(drum);
+        const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.045, 22), new THREE.MeshStandardMaterial({ color: '#26384a', roughness: 0.12, metalness: 0.6 }));
+        gl.rotation.x = Math.PI / 2; gl.position.set(0, cy, d / 2 + 0.014); content.add(gl);
+        box(content, w - 0.08, 0.09, 0.02, 0, cy + 0.27, d / 2 + 0.005, slateMetal, false, false);
+      }
+      break;
+    }
+
+    case 'tall_pantry_unit': {
+      const { w, d, h } = spec;
+      box(content, w, h, d, 0, h / 2, 0, whiteCab, true, true, true);
+      box(content, w + 0.01, 0.04, d + 0.01, 0, h - 0.02, 0, oak);
+      box(content, 0.025, 0.56, 0.035, w / 2 - 0.08, h * 0.52, d / 2 + 0.018, brass, false, false);
+      box(content, w - 0.04, 0.015, 0.015, 0, h * 0.36, d / 2 + 0.006, slateMetal, false, false);
+      break;
+    }
+
+    case 'utility_storage_rack': {
+      const { w, d, h } = spec;
+      box(content, w, h, d, 0, h / 2, 0, whiteCab, true, true, true);
+      box(content, 0.012, h - 0.08, 0.018, 0, h / 2, d / 2 + 0.005, slateMetal, false, false);
+      box(content, 0.02, 0.42, 0.03, -0.06, h * 0.55, d / 2 + 0.015, brass, false, false);
+      box(content, 0.02, 0.42, 0.03, 0.06, h * 0.55, d / 2 + 0.015, brass, false, false);
+      break;
+    }
+
+    case 'kitchen_breakfast_bar': {
+      const { w, d, h } = spec;
+      box(content, w, 0.045, d, 0, h - 0.022, 0, oak, true, true, true);
+      box(content, 0.05, h - 0.04, d - 0.04, -w / 2 + 0.04, (h - 0.04) / 2, 0, slateMetal);
+      box(content, 0.05, h - 0.04, d - 0.04, w / 2 - 0.04, (h - 0.04) / 2, 0, slateMetal);
+      [-0.30, 0.30].forEach((sx) => {
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.045, 16), sofaBeige);
+        seat.position.set(sx, 0.64, 0.24); content.add(seat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.62, 10), slateMetal);
+        leg.position.set(sx, 0.31, 0.24); content.add(leg);
+      });
+      break;
+    }
+
+    case 'kitchen_prep_island': {
+      const { w, d, h } = spec;
+      box(content, w, h - 0.08, d - 0.04, 0, 0.04 + (h - 0.08) / 2, 0, whiteCab, true, true, true);
+      box(content, w + 0.04, 0.05, d + 0.04, 0, h - 0.025, 0, oak, true, true, true);
+      for (const dy of [0.24, 0.50, 0.72]) {
+        box(content, w - 0.08, 0.016, 0.018, 0, dy, d / 2 - 0.01, brass, false, false);
+      }
+      break;
+    }
+
+    case 'vanity_dresser': {
+      const { w, d, h } = spec;
+      const ledGlow = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf7d', emissiveIntensity: 0.75 });
+      box(content, w, 0.22, d, 0, 0.64, 0, whiteCab, true, true, true);
+      box(content, w + 0.02, 0.03, d + 0.02, 0, 0.76, 0, oak);
+      [[-w / 2 + 0.08, -d / 2 + 0.06], [w / 2 - 0.08, -d / 2 + 0.06], [-w / 2 + 0.08, d / 2 - 0.06], [w / 2 - 0.08, d / 2 - 0.06]]
+        .forEach(([lx, lz]) => box(content, 0.03, 0.54, 0.03, lx, 0.27, lz, brass));
+      // Backlit round mirror
+      const glowRing = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.015, 24), ledGlow);
+      glowRing.rotation.x = Math.PI / 2; glowRing.position.set(0, 1.14, -d / 2 + 0.02); content.add(glowRing);
+      const mir = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.022, 24), new THREE.MeshStandardMaterial({ color: '#dbeafe', roughness: 0.1, metalness: 0.85 }));
+      mir.rotation.x = Math.PI / 2; mir.position.set(0, 1.14, -d / 2 + 0.028); content.add(mir);
+      // Upholstered vanity stool
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.42, 16), accentRose);
+      st.position.set(0, 0.21, 0.34); content.add(st);
+      break;
+    }
+
+    case 'foot_storage_bench': {
+      const { w, d, h } = spec;
+      const baseH = h - 0.08;
+      box(content, w, 0.03, d, 0, 0.015, 0, walnut);
+      box(content, 0.035, baseH, d, -w / 2 + 0.018, baseH / 2, 0, sofaBeige, true, true, true);
+      box(content, 0.035, baseH, d, w / 2 - 0.018, baseH / 2, 0, sofaBeige, true, true, true);
+      box(content, w, baseH, 0.035, 0, baseH / 2, -d / 2 + 0.018, sofaBeige, true, true, true);
+      box(content, w, baseH, 0.035, 0, baseH / 2, d / 2 - 0.018, sofaBeige, true, true, true);
+      // Internal linen compartments
+      box(content, 0.025, baseH - 0.03, d - 0.08, 0, baseH / 2, 0, birch);
+      box(content, 0.48, 0.15, 0.28, -w / 4, 0.11, 0, linenCream);
+      box(content, 0.48, 0.15, 0.28, w / 4, 0.11, 0, accentBlue);
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(0, baseH, -d / 2 + 0.02);
+      box(lidPivot, w, 0.075, d, 0, 0.038, d / 2 - 0.02, sofaBeige, true, true, true);
+      content.add(lidPivot);
+      root.userData.applyAnim = (t) => { lidPivot.rotation.x = -(Math.PI * 0.305) * t; };
+      root.userData.applyAnim(itemState.isOpen ? 1 : 0);
+      break;
+    }
+
     case 'hydraulic_king_bed':
     case 'hydraulic_queen_bed': {
       const { w, d } = spec;
@@ -799,6 +895,15 @@ export function createFurnitureMesh(itemState) {
     default: {
       box(content, spec?.w || 0.6, spec?.h || 0.6, spec?.d || 0.6, 0, (spec?.h || 0.6) / 2, 0, oak, true, true, true);
     }
+  }
+
+  // Subtle ambient-occlusion contact shadow beneath grounded furniture for natural realism
+  if (spec && !['privacy_curtain', 'railing_planter'].includes(itemState.type)) {
+    const ao = new THREE.Mesh(new THREE.PlaneGeometry(spec.w * 1.18, spec.d * 1.18), getContactShadowMaterial());
+    ao.rotation.x = -Math.PI / 2;
+    ao.position.y = 0.0025;
+    ao.renderOrder = 1;
+    content.add(ao);
   }
 
   root.position.set(itemState.x, 0, itemState.z);

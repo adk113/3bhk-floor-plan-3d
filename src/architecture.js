@@ -8,12 +8,12 @@
  *   Stage 6: Decor & lighting (area rug, sheer curtains, hanging clothes, chandelier, LEDs)
  */
 import * as THREE from 'three';
-import { FLOOR_PLANS, CEILING_HEIGHT, DECK_RAILING_H } from './layout_math.js?v=4';
+import { FLOOR_PLANS, CEILING_HEIGHT, DECK_RAILING_H } from './layout_math.js?v=5';
 import {
   getVitrifiedTileMaterial, getWoodFloorMaterial, getDeckTileMaterial,
   getBathTileMaterial, getKitchenTileMaterial, getGraniteMaterial,
-  getWallPaintMaterial, getWoodLaminateMaterial,
-} from './textures.js?v=4';
+  getWallPaintMaterial, getWoodLaminateMaterial, getWovenRugMaterial,
+} from './textures.js?v=5';
 
 function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -100,25 +100,40 @@ export function buildArchitecture(plan = FLOOR_PLANS['3bhk_unit02']) {
   }
   stageGroups[1].add(rawSubFloorGroup);
 
-  // Procedural gradient Sky Dome (looks natural through Deck sliding doors & windows)
-  const makeSkyTex = (topCol, midCol, botCol) => {
+  // Scenic exterior gradient Sky Dome with soft distant greenery & skyline silhouettes
+  const makeSkyTex = (topCol, midCol, botCol, treeCol, cityCol) => {
     const sc = document.createElement('canvas');
-    sc.width = 16; sc.height = 256;
+    sc.width = 512; sc.height = 256;
     const sctx = sc.getContext('2d');
     const g = sctx.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0, topCol);
-    g.addColorStop(0.52, midCol);
-    g.addColorStop(1, botCol);
+    g.addColorStop(0.46, midCol);
+    g.addColorStop(0.62, botCol);
+    g.addColorStop(1, '#323a45');
     sctx.fillStyle = g;
-    sctx.fillRect(0, 0, 16, 256);
+    sctx.fillRect(0, 0, 512, 256);
+    // Soft distant city skyline haze
+    sctx.fillStyle = cityCol;
+    for (let i = 0; i < 28; i++) {
+      const bw = 12 + (i * 7) % 20;
+      const bh = 18 + (i * 19) % 34;
+      sctx.fillRect(i * 19, 152 - bh, bw, bh + 18);
+    }
+    // Soft distant green treetop band
+    sctx.fillStyle = treeCol;
+    for (let i = 0; i < 40; i++) {
+      sctx.beginPath();
+      sctx.arc(i * 14, 156, 12 + (i % 4) * 4, 0, Math.PI * 2);
+      sctx.fill();
+    }
     const t = new THREE.CanvasTexture(sc);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
-  const daySkyTex = makeSkyTex('#4b86c6', '#a8d0f2', '#f3ede1');
-  const eveSkyTex = makeSkyTex('#091326', '#16243d', '#2b2434');
+  const daySkyTex = makeSkyTex('#4b86c6', '#a8d0f2', '#f7efe0', 'rgba(72, 118, 82, 0.55)', 'rgba(170, 188, 208, 0.45)');
+  const eveSkyTex = makeSkyTex('#091326', '#16243d', '#33293e', 'rgba(20, 36, 28, 0.72)', 'rgba(38, 48, 70, 0.65)');
   const skyMat = new THREE.MeshBasicMaterial({ map: daySkyTex, side: THREE.BackSide, depthWrite: false, fog: false });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(62, 28, 16), skyMat);
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(62, 32, 18), skyMat);
   skyDome.position.set(cx, 0, cz);
   archGroup.add(skyDome);
 
@@ -363,11 +378,11 @@ export function buildArchitecture(plan = FLOOR_PLANS['3bhk_unit02']) {
     addBox(stageGroups[4], 0.03, 0.03, 0.92, t.shower[0], 2.05, t.shower[1], chromeMat, false, false);
   }
 
-  // ---- Stage 6: Decorative Area Rug (non-overlapping layers), Natural Plants, Wall Art & Floor Lamp ----
+  // ---- Stage 6: Decorative Woven Area Rug (non-overlapping layers), Natural Plants, Wall Art & Floor Lamp ----
   if (plan.rug) {
     const r = plan.rug;
     addBox(stageGroups[6], r.w + 0.08, 0.006, r.d + 0.08, r.x, 0.004, r.z, new THREE.MeshStandardMaterial({ color: '#8f7d69', roughness: 0.96 }), false, true);
-    addBox(stageGroups[6], r.w, 0.008, r.d, r.x, 0.011, r.z, new THREE.MeshStandardMaterial({ color: '#dfd6c8', roughness: 0.96 }), false, true);
+    addBox(stageGroups[6], r.w, 0.008, r.d, r.x, 0.011, r.z, getWovenRugMaterial(), false, true);
   }
 
   // Helper: Tall potted indoor fiddle-leaf fig / palm

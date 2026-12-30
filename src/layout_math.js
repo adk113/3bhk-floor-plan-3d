@@ -508,15 +508,22 @@ export const FURNITURE_CATALOG = [
   { type: 'deck_bar_counter', name: 'Deck Bar Counter + 2 Stools', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 3, w: cm(160), d: cm(45), h: cm(105), note: 'Slim balcony entertaining counter with dual bar stools.' },
   { type: 'railing_planter', name: 'Railing Planter Box', category: 'Deck / Balcony', roomHint: 'Deck', buildStage: 6, w: cm(120), d: cm(25), h: cm(30), note: 'Lush ornamental greens mounted along deck glass.' },
 
-  // ---- Kitchen & Utility (Stage 4 Appliances) ----
+  // ---- Kitchen & Utility (Stage 4 Appliances & Stage 3 Storage) ----
   { type: 'refrigerator', name: 'Double-Door Refrigerator', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 4, w: cm(70), d: cm(70), h: cm(175), note: 'Brushed stainless steel finish.' },
   { type: 'dishwasher', name: 'Built-In Dishwasher', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 4, w: cm(60), d: cm(60), h: cm(85), note: 'Quiet stainless under-counter dishwasher.' },
   { type: 'washing_machine', name: 'Front-Load Washing Machine', category: 'Kitchen & Utility', roomHint: 'Utility', buildStage: 4, w: cm(60), d: cm(60), h: cm(85), note: 'Fits cleanly beneath utility ledge.' },
+  { type: 'washer_dryer_tower', name: 'Stacked Washer-Dryer Tower', category: 'Kitchen & Utility', roomHint: 'Utility', buildStage: 4, w: cm(65), d: cm(65), h: cm(175), note: 'Vertical laundry pair saving floor space in Utility.' },
+  { type: 'tall_pantry_unit', name: 'Tall Pull-Out Pantry Unit', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 3, w: cm(60), d: cm(58), h: cm(210), note: 'Floor-to-ceiling dry grocery & appliance larder.' },
+  { type: 'kitchen_breakfast_bar', name: 'Slim Breakfast Bar + 2 Stools', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 3, w: cm(120), d: cm(40), h: cm(95), note: 'Quick coffee counter with 2 tuck-under oak stools.' },
+  { type: 'kitchen_prep_island', name: 'Compact Prep Island Cart', category: 'Kitchen & Utility', roomHint: 'Kitchen', buildStage: 3, w: cm(90), d: cm(50), h: cm(85), note: 'Butcher-block worktop with deep lower spice/pot drawers.' },
+  { type: 'utility_storage_rack', name: 'Utility Storage & Broom Cabinet', category: 'Kitchen & Utility', roomHint: 'Utility', buildStage: 3, w: cm(80), d: cm(45), h: cm(185), note: 'Closed detergent shelves, mop bay & basket bins.' },
 
   // ---- Bedroom-2 Master Suite ----
   { type: 'hydraulic_king_bed', name: 'Hydraulic Lift-Up King Bed', category: 'Smart Storage & Convertible', roomHint: 'Master Bed-2', buildStage: 5, w: cm(180), d: cm(200), h: cm(50), openW: cm(180), openD: cm(200), openH: cm(145), convertible: true, note: 'Lifts at 45° on gas struts to reveal 4 segmented storage compartments.' },
   { type: 'hydraulic_queen_bed', name: 'Hydraulic Storage Queen Bed', category: 'Smart Storage & Convertible', roomHint: 'Suite / Bed-1', buildStage: 5, w: cm(160), d: cm(200), h: cm(50), openW: cm(160), openD: cm(200), openH: cm(140), convertible: true, note: 'Queen lift-up hydraulic storage bed (160×200×50 cm).' },
   { type: 'bedside_table', name: 'Bedside Table', category: 'Bedroom-2 Master Suite', roomHint: 'Master Bed-2', buildStage: 6, w: cm(50), d: cm(40), h: cm(50), note: 'Oak nightstand with warm table lamp.' },
+  { type: 'vanity_dresser', name: 'Backlit Vanity Dresser + Stool', category: 'Bedroom-2 Master Suite', roomHint: 'Master Bed-2', buildStage: 3, w: cm(110), d: cm(45), h: cm(145), note: 'Sleek dressing table with drawers, backlit round mirror & upholstered stool.' },
+  { type: 'foot_storage_bench', name: 'Lift-Up Foot Storage Bench', category: 'Smart Storage & Convertible', roomHint: 'Master Bed-2', buildStage: 5, w: cm(140), d: cm(45), h: cm(46), openW: cm(140), openD: cm(45), openH: cm(88), convertible: true, note: 'Upholstered ottoman bench; seat lifts 55° for linen & cushion storage.' },
 
   // ---- Bedroom-1 Kids' Room & Study ----
   { type: 'murphy_bed_single', name: 'Single Murphy Bed (Daughter)', category: 'Smart Storage & Convertible', roomHint: "Kids' Bed-1", buildStage: 5, w: cm(105), d: cm(40), h: cm(215), openW: cm(105), openD: cm(205), openH: cm(50), convertible: true, clearanceFront: cm(60), note: 'Wall-mounted folding bed: 105×40×215 closed → 105×205×50 open.' },
@@ -555,7 +562,7 @@ export function getEffectiveDims(itemState) {
   if (!spec.convertible) {
     return { w: spec.w * sx, d: spec.d * sz, h: spec.h * sy };
   }
-  if (['hydraulic_king_bed', 'hydraulic_queen_bed', 'storage_dining_bench', 'lift_coffee_table'].includes(itemState.type)) {
+  if (['hydraulic_king_bed', 'hydraulic_queen_bed', 'storage_dining_bench', 'lift_coffee_table', 'foot_storage_bench'].includes(itemState.type)) {
     return { w: spec.w * sx, d: spec.d * sz, h: (spec.h + (spec.openH - spec.h) * t) * sy };
   }
   if (itemState.type === 'privacy_curtain') {
@@ -577,7 +584,7 @@ export function getItemWorldAABB(itemState) {
   let localOffsetZ = 0;
   if (
     spec && spec.convertible &&
-    !['hydraulic_king_bed', 'hydraulic_queen_bed', 'storage_dining_bench', 'lift_coffee_table', 'privacy_curtain'].includes(itemState.type)
+    !['hydraulic_king_bed', 'hydraulic_queen_bed', 'storage_dining_bench', 'lift_coffee_table', 'foot_storage_bench', 'privacy_curtain'].includes(itemState.type)
   ) {
     localOffsetZ = (dims.d - closedD) / 2;
   }
@@ -687,7 +694,7 @@ const LIVING_ENTERTAINER = [
 ];
 
 const DECK_GREEN_LOUNGE = [
-  { id: 's3_swing', type: 'deck_swing_chair', room: 'deck', x: 5.45, z: 4.78, rotY: Math.PI * 0.25, label: 'Green Lounge Swing Chair' },
+  { id: 's3_swing', type: 'deck_swing_chair', room: 'deck', x: 5.45, z: 4.78, rotY: 0, label: 'Green Lounge Swing Chair' },
   { id: 's3_bar', type: 'deck_bar_counter', room: 'deck', x: 8.20, z: 5.05, rotY: Math.PI, label: 'Deck Bar Counter + Stools' },
   { id: 's3_p1', type: 'railing_planter', room: 'deck', x: 4.45, z: 5.34, rotY: 0 },
   { id: 's3_p2', type: 'railing_planter', room: 'deck', x: 6.75, z: 5.34, rotY: 0 },
@@ -890,76 +897,298 @@ export const LIVING_OPTIONS = [
   },
 ];
 
+// ============================================================
+// All-Room Design Options (3BHK Unit 02 — 24 Curated Options across 6 Zones)
+// ============================================================
+export const ROOM_DESIGN_OPTIONS = {
+  living: {
+    label: 'Living (5)',
+    title: "LIVING & DINING · 23'5\" × 13'0\"",
+    rooms: ['living'],
+    options: LIVING_OPTIONS,
+  },
+  deck: {
+    label: 'Deck (4)',
+    title: "DECK / BALCONY · 23'5\" × 4'6\"",
+    rooms: ['deck'],
+    options: [
+      {
+        id: 'deck_opt1_bistro',
+        shortTitle: 'Opt 1 · Bistro',
+        name: 'Classic Teak Tea & Bistro Patio',
+        storageTag: 'Open Breeze · 2 Loungers',
+        summary: 'Pair of slatted teak lounge chairs with side table & 3 railing planters leaving the entire 23\'5" deck open and breezy.',
+        items: DEFAULT_FURNITURE.filter((x) => x.room === 'deck'),
+      },
+      {
+        id: 'deck_opt2_swing_bar',
+        shortTitle: 'Opt 2 · Swing & Bar',
+        name: 'Green Lounge — Egg Swing + Bar Counter',
+        storageTag: 'Entertainer · Dual Stools',
+        summary: 'Hanging rattan egg swing chair on West side, slim deck bar counter with 2 stools on East, and lush railing planters.',
+        items: DECK_GREEN_LOUNGE,
+      },
+      {
+        id: 'deck_opt3_bench_garden',
+        shortTitle: 'Opt 3 · Bench Garden',
+        name: 'Storage Bench Garden Lounge',
+        storageTag: 'Hidden Cushion Chest · Green',
+        summary: 'Lift-up weatherproof storage bench for cushions & gardening tools paired with an outdoor lounge chair, side table & 4 planters.',
+        items: [
+          { id: 'dg_bench', type: 'storage_dining_bench', room: 'deck', x: 5.55, z: 5.02, rotY: Math.PI, isOpen: false, label: 'Balcony Storage Bench' },
+          { id: 'dg_tbl', type: 'outdoor_side_table', room: 'deck', x: 7.05, z: 4.82, rotY: 0 },
+          { id: 'dg_ch', type: 'outdoor_chair', room: 'deck', x: 7.95, z: 4.78, rotY: -Math.PI * 0.4 },
+          { id: 'dg_p1', type: 'railing_planter', room: 'deck', x: 4.70, z: 5.34, rotY: 0 },
+          { id: 'dg_p2', type: 'railing_planter', room: 'deck', x: 6.30, z: 5.34, rotY: 0 },
+          { id: 'dg_p3', type: 'railing_planter', room: 'deck', x: 9.05, z: 5.34, rotY: 0 },
+          { id: 'dg_p4', type: 'railing_planter', room: 'deck', x: 10.22, z: 5.34, rotY: 0 },
+        ],
+      },
+      {
+        id: 'deck_opt4_resort',
+        shortTitle: 'Opt 4 · Resort',
+        name: 'Resort Swing + Twin Loungers',
+        storageTag: 'Relaxed Family · Max Seating',
+        summary: 'Hanging egg swing paired with two angled teak lounge chairs, coffee side table, and continuous greenery along the glass rail.',
+        items: [
+          { id: 'dr_sw', type: 'deck_swing_chair', room: 'deck', x: 5.20, z: 4.78, rotY: 0 },
+          { id: 'dr_c1', type: 'outdoor_chair', room: 'deck', x: 7.05, z: 4.78, rotY: Math.PI * 0.35 },
+          { id: 'dr_tbl', type: 'outdoor_side_table', room: 'deck', x: 7.95, z: 4.82, rotY: 0 },
+          { id: 'dr_c2', type: 'outdoor_chair', room: 'deck', x: 8.85, z: 4.78, rotY: -Math.PI * 0.35 },
+          { id: 'dr_p1', type: 'railing_planter', room: 'deck', x: 4.55, z: 5.34, rotY: 0 },
+          { id: 'dr_p2', type: 'railing_planter', room: 'deck', x: 6.55, z: 5.34, rotY: 0 },
+          { id: 'dr_p3', type: 'railing_planter', room: 'deck', x: 8.65, z: 5.34, rotY: 0 },
+          { id: 'dr_p4', type: 'railing_planter', room: 'deck', x: 10.22, z: 5.34, rotY: 0 },
+        ],
+      },
+    ],
+  },
+  kitchen: {
+    label: 'Kitchen (3)',
+    title: "KITCHEN & UTILITY · 12'10\" + 4'7\" × 7'11\"",
+    rooms: ['kitchen', 'utility'],
+    options: [
+      {
+        id: 'kit_opt1_family',
+        shortTitle: 'Opt 1 · Pantry',
+        name: 'Family Full-Appliance + Tall Pantry',
+        storageTag: 'Max Dry Storage · Full Laundry',
+        summary: 'Fridge, Dishwasher, and floor-to-ceiling Tall Pantry Unit in Kitchen + Washing Machine and closed Utility Storage Cabinet.',
+        items: [
+          { id: 'k1_fridge', type: 'refrigerator', room: 'kitchen', x: 3.30, z: -0.52, rotY: Math.PI },
+          { id: 'k1_dish', type: 'dishwasher', room: 'kitchen', x: 2.52, z: -0.48, rotY: Math.PI },
+          { id: 'k1_pantry', type: 'tall_pantry_unit', room: 'kitchen', x: 1.82, z: -2.24, rotY: 0, label: 'Tall Pull-Out Pantry' },
+          { id: 'k1_wash', type: 'washing_machine', room: 'utility', x: 0.96, z: -2.20, rotY: 0 },
+          { id: 'k1_urack', type: 'utility_storage_rack', room: 'utility', x: 0.45, z: -0.42, rotY: Math.PI, label: 'Utility Broom & Storage Rack' },
+        ],
+      },
+      {
+        id: 'kit_opt2_breakfast',
+        shortTitle: 'Opt 2 · Bar',
+        name: 'Breakfast Bar + Stacked Laundry Tower',
+        storageTag: 'Quick Dining · Vertical Utility',
+        summary: 'Slim breakfast counter with 2 tuck-under stools along the North-West window wall + vertical Washer-Dryer Tower freeing Utility floor space.',
+        items: [
+          { id: 'k2_fridge', type: 'refrigerator', room: 'kitchen', x: 3.30, z: -0.52, rotY: Math.PI },
+          { id: 'k2_dish', type: 'dishwasher', room: 'kitchen', x: 2.52, z: -0.48, rotY: Math.PI },
+          { id: 'k2_bar', type: 'kitchen_breakfast_bar', room: 'kitchen', x: 3.25, z: -1.62, rotY: 0, label: 'Breakfast Bar + 2 Stools' },
+          { id: 'k2_tower', type: 'washer_dryer_tower', room: 'utility', x: 0.96, z: -2.18, rotY: 0, label: 'Stacked Washer-Dryer Tower' },
+          { id: 'k2_urack', type: 'utility_storage_rack', room: 'utility', x: 0.45, z: -0.42, rotY: Math.PI },
+        ],
+      },
+      {
+        id: 'kit_opt3_chef_island',
+        shortTitle: 'Opt 3 · Prep Island',
+        name: "Chef's Prep Island + Tall Pantry",
+        storageTag: 'Extra Counter + Deep Drawers',
+        summary: 'Compact butcher-block prep island with deep lower drawers centered cleanly between stove & sink, paired with tall pantry & laundry.',
+        items: [
+          { id: 'k3_fridge', type: 'refrigerator', room: 'kitchen', x: 3.30, z: -0.52, rotY: Math.PI },
+          { id: 'k3_dish', type: 'dishwasher', room: 'kitchen', x: 2.52, z: -0.48, rotY: Math.PI },
+          { id: 'k3_pantry', type: 'tall_pantry_unit', room: 'kitchen', x: 1.82, z: -2.24, rotY: 0 },
+          { id: 'k3_island', type: 'kitchen_prep_island', room: 'kitchen', x: 3.50, z: -1.30, rotY: 0, label: 'Prep Island + Drawers' },
+          { id: 'k3_wash', type: 'washing_machine', room: 'utility', x: 0.96, z: -2.20, rotY: 0 },
+          { id: 'k3_urack', type: 'utility_storage_rack', room: 'utility', x: 0.45, z: -0.42, rotY: Math.PI },
+        ],
+      },
+    ],
+  },
+  bedroom2: {
+    label: 'Master (4)',
+    title: "MASTER SUITE BED-2 · 14'3\" × 13'0\"",
+    rooms: ['bedroom2'],
+    options: [
+      {
+        id: 'b2_opt1_minimal',
+        shortTitle: 'Opt 1 · Calm',
+        name: 'Hydraulic King + Handleless Credenza',
+        storageTag: 'Under-Bed + West Sideboard',
+        summary: 'Clean serene master suite: 45° hydraulic lift-up King bed, twin bedside tables, and slim handleless storage credenza on West solid wall.',
+        items: [
+          { id: 'm1_bed', type: 'hydraulic_king_bed', room: 'bedroom2', x: 15.50, z: -0.82, rotY: -Math.PI / 2, isOpen: false, label: 'Master Hydraulic King Bed' },
+          { id: 'm1_ns1', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: -2.02, rotY: -Math.PI / 2 },
+          { id: 'm1_ns2', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: 0.38, rotY: -Math.PI / 2 },
+          { id: 'm1_cred', type: 'storage_credenza', room: 'bedroom2', x: 12.42, z: -1.35, rotY: Math.PI / 2, label: 'Master Linen Credenza' },
+        ],
+      },
+      {
+        id: 'b2_opt2_lounge',
+        shortTitle: 'Opt 2 · Lounge',
+        name: 'Reading Lounge + Lift-Up Foot Bench',
+        storageTag: 'Bed + Ottoman Linen Chest',
+        summary: 'Adds a lift-up upholstered ottoman storage bench at the foot of the King bed plus a cozy reading armchair & side table.',
+        items: [
+          { id: 'm2_bed', type: 'hydraulic_king_bed', room: 'bedroom2', x: 15.50, z: -0.82, rotY: -Math.PI / 2, isOpen: false, label: 'Master Hydraulic King Bed' },
+          { id: 'm2_ns1', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: -2.02, rotY: -Math.PI / 2 },
+          { id: 'm2_ns2', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: 0.38, rotY: -Math.PI / 2 },
+          { id: 'm2_bench', type: 'foot_storage_bench', room: 'bedroom2', x: 14.12, z: -0.82, rotY: -Math.PI / 2, isOpen: false, label: 'Lift-Up Foot Storage Bench' },
+          { id: 'm2_ch', type: 'lounge_chair', room: 'bedroom2', x: 13.05, z: -2.25, rotY: 0.45 },
+          { id: 'm2_tbl', type: 'outdoor_side_table', room: 'bedroom2', x: 13.85, z: -2.35, rotY: 0 },
+        ],
+      },
+      {
+        id: 'b2_opt3_wfh',
+        shortTitle: 'Opt 3 · WFH',
+        name: 'Master Study Corner + Storage Credenza',
+        storageTag: 'Quiet WFH + Under-Bed Storage',
+        summary: 'Compact study desk & ergonomic chair tucked cleanly on the North wall plus slim West storage credenza and King hydraulic bed.',
+        items: [
+          { id: 'm3_bed', type: 'hydraulic_king_bed', room: 'bedroom2', x: 15.50, z: -0.82, rotY: -Math.PI / 2, isOpen: false, label: 'Master Hydraulic King Bed' },
+          { id: 'm3_ns1', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: -2.02, rotY: -Math.PI / 2 },
+          { id: 'm3_ns2', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: 0.38, rotY: -Math.PI / 2 },
+          { id: 'm3_desk', type: 'college_desk', room: 'bedroom2', x: 14.55, z: -2.48, rotY: 0, label: 'Master WFH Desk' },
+          { id: 'm3_chair', type: 'study_chair', room: 'bedroom2', x: 14.55, z: -1.92, rotY: Math.PI, parentGroup: 'college_desk' },
+          { id: 'm3_cred', type: 'storage_credenza', room: 'bedroom2', x: 12.42, z: -1.35, rotY: Math.PI / 2 },
+        ],
+      },
+      {
+        id: 'b2_opt4_hotel',
+        shortTitle: 'Opt 4 · Hotel TV',
+        name: 'Luxury TV Wall + Backlit Vanity Suite',
+        storageTag: 'Full-Height TV + Vanity + Bench',
+        summary: '5-star hotel suite feel: full-height TV storage wall facing the King bed, backlit North-wall vanity dresser, and lift-up foot storage bench.',
+        items: [
+          { id: 'm4_bed', type: 'hydraulic_king_bed', room: 'bedroom2', x: 15.50, z: -0.82, rotY: -Math.PI / 2, isOpen: false, label: 'Master Hydraulic King Bed' },
+          { id: 'm4_ns1', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: -2.02, rotY: -Math.PI / 2 },
+          { id: 'm4_ns2', type: 'bedside_table', room: 'bedroom2', x: 16.30, z: 0.38, rotY: -Math.PI / 2 },
+          { id: 'm4_tv', type: 'tv_storage_wall', room: 'bedroom2', x: 12.44, z: -1.28, rotY: Math.PI / 2, label: 'Master TV Storage Wall' },
+          { id: 'm4_van', type: 'vanity_dresser', room: 'bedroom2', x: 14.52, z: -2.56, rotY: 0, label: 'Backlit Vanity Dresser' },
+          { id: 'm4_bench', type: 'foot_storage_bench', room: 'bedroom2', x: 14.12, z: -0.82, rotY: -Math.PI / 2, isOpen: false },
+        ],
+      },
+    ],
+  },
+  bedroom1: {
+    label: "Kids' (4)",
+    title: "KIDS' BEDROOM-1 · 11'10\" × 12'6\"",
+    rooms: ['bedroom1'],
+    options: [
+      {
+        id: 'b1_combined_kids',
+        shortTitle: 'Opt 1 · Zoned',
+        name: "Combined Kids' Zoned Room (Default)",
+        storageTag: '17yo Murphy + 8yo Loft + 50/50',
+        summary: 'Daughter gets folding Murphy bed + college desk by the window; son gets mid-sleeper loft + drawers; split by bookshelf & privacy curtain.',
+        items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom1'),
+      },
+      {
+        id: 'b1_teen_suite',
+        shortTitle: 'Opt 2 · Teen Suite',
+        name: '17yo Private Study Suite',
+        storageTag: 'Hydraulic Queen + L-Desk',
+        summary: 'Gives the 17-year-old a private suite with Hydraulic Queen Bed (160×200), L-shaped dual-monitor desk (140×60) & full wardrobe.',
+        items: BED1_TEEN_SUITE,
+      },
+      {
+        id: 'b1_opt3_twin_murphy',
+        shortTitle: 'Opt 3 · Twin Murphy',
+        name: 'Twin Folding Murphy Studio (Max Floor)',
+        storageTag: '2 Murphy Beds · Open Play Center',
+        summary: 'Two wall-mounted Single Murphy beds fold completely away during the day, opening a massive clutter-free center floor + shared study desk.',
+        items: [
+          { id: 'b1t_w', type: 'split_wardrobe', room: 'bedroom1', x: 1.26, z: 2.00, rotY: 0 },
+          { id: 'b1t_m1', type: 'murphy_bed_single', room: 'bedroom1', x: 0.21, z: 3.40, rotY: Math.PI / 2, isOpen: false, label: "Daughter's Murphy Bed" },
+          { id: 'b1t_m2', type: 'murphy_bed_single', room: 'bedroom1', x: 3.39, z: 3.40, rotY: -Math.PI / 2, isOpen: false, label: "Son's Murphy Bed" },
+          { id: 'b1t_desk', type: 'college_desk', room: 'bedroom1', x: 1.25, z: 5.18, rotY: Math.PI, label: 'Shared Window Study Desk' },
+          { id: 'b1t_ch', type: 'study_chair', room: 'bedroom1', x: 1.25, z: 4.58, rotY: 0, parentGroup: 'college_desk' },
+          { id: 'b1t_play', type: 'kids_play_corner', room: 'bedroom1', x: 2.85, z: 5.10, rotY: Math.PI },
+        ],
+      },
+      {
+        id: 'b1_opt4_loft_sofa',
+        shortTitle: 'Opt 4 · Loft + Sofa',
+        name: 'Loft + Convertible Sofa Lounge',
+        storageTag: 'Daytime Hangout · 2 Beds',
+        summary: "Combines son's mid-sleeper loft bed with a daytime convertible sofa-cum-bed for the daughter so the room doubles as a neat teen lounge.",
+        items: [
+          { id: 'b1l_w', type: 'split_wardrobe', room: 'bedroom1', x: 1.26, z: 2.00, rotY: 0 },
+          { id: 'b1l_sofa', type: 'sofa_cum_bed', room: 'bedroom1', x: 0.46, z: 3.40, rotY: Math.PI / 2, isOpen: false, label: "Daughter's Sofa-Cum-Bed" },
+          { id: 'b1l_loft', type: 'loft_bed_son', room: 'bedroom1', x: 3.08, z: 4.15, rotY: 0 },
+          { id: 'b1l_hw', type: 'homework_desk', room: 'bedroom1', x: 3.08, z: 4.15, rotY: -Math.PI / 2, parentGroup: 'loft_bed_son' },
+          { id: 'b1l_desk', type: 'college_desk', room: 'bedroom1', x: 1.05, z: 5.18, rotY: Math.PI },
+          { id: 'b1l_ch', type: 'study_chair', room: 'bedroom1', x: 1.05, z: 4.58, rotY: 0, parentGroup: 'college_desk' },
+        ],
+      },
+    ],
+  },
+  bedroom3: {
+    label: 'Bed-3 (4)',
+    title: "FLEX BEDROOM-3 · 12'0\" × 12'0\"",
+    rooms: ['bedroom3'],
+    options: [
+      {
+        id: 'b3_guest_flex',
+        shortTitle: 'Opt 1 · Flex',
+        name: 'Guest Murphy + Sofa-Cum-Bed',
+        storageTag: '2 Folding Beds + Drop-Leaf',
+        summary: 'Versatile multi-purpose room: Queen Murphy bed, daytime sofa-cum-bed with 100 cm front zone, and fold-flat drop-leaf study table.',
+        items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom3'),
+      },
+      {
+        id: 'b3_wfh_office',
+        shortTitle: 'Opt 2 · WFH',
+        name: 'Dual WFH Office + Murphy Bed',
+        storageTag: 'Executive L-Desk + Drop Desk',
+        summary: 'Work-from-home powerhouse with L-shaped executive desk, wall-drop study desk & 2 chairs, plus hidden Queen Murphy guest bed.',
+        items: BED3_WFH_OFFICE,
+      },
+      {
+        id: 'b3_son_play',
+        shortTitle: 'Opt 3 · Son Room',
+        name: "8yo Son's Suite + Play Corner",
+        storageTag: 'Sofa-Bed + Toy Cubbies + Desk',
+        summary: 'Dedicated playful & tidy kids room with convertible sofa-cum-bed, soft play mat with colorful toy cubbies, study desk & wardrobe.',
+        items: BED3_SON_ROOM,
+      },
+      {
+        id: 'b3_opt4_guest_suite',
+        shortTitle: 'Opt 4 · Suite',
+        name: 'Permanent Parents / Guest Suite',
+        storageTag: 'Hydraulic Queen + Wardrobe + TV',
+        summary: 'Ready-to-live bedroom with Hydraulic Storage Queen Bed (160×200), twin nightstands, full sliding wardrobe & sleek low TV console.',
+        items: [
+          { id: 'b3g_bed', type: 'hydraulic_queen_bed', room: 'bedroom3', x: 13.62, z: 3.35, rotY: -Math.PI / 2, isOpen: false, label: 'Guest Hydraulic Queen Bed' },
+          { id: 'b3g_ns1', type: 'bedside_table', room: 'bedroom3', x: 14.42, z: 2.25, rotY: -Math.PI / 2 },
+          { id: 'b3g_ns2', type: 'bedside_table', room: 'bedroom3', x: 14.42, z: 4.45, rotY: -Math.PI / 2 },
+          { id: 'b3g_ward', type: 'split_wardrobe', room: 'bedroom3', x: 13.38, z: 1.60, rotY: 0 },
+          { id: 'b3g_tv', type: 'tv_console', room: 'bedroom3', x: 11.24, z: 3.35, rotY: Math.PI / 2 },
+        ],
+      },
+    ],
+  },
+};
+
 export const ROOM_PRESET_LIBRARY = {
-  bedroom1: [
-    {
-      id: 'b1_combined_kids',
-      name: "Combined Kids' Zoned Room",
-      items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom1'),
-    },
-    {
-      id: 'b1_teen_suite',
-      name: 'Teen Study Suite (Queen + L-Desk)',
-      items: BED1_TEEN_SUITE,
-    },
-  ],
-  bedroom3: [
-    {
-      id: 'b3_guest_flex',
-      name: 'Guest Murphy + Sofa-Cum-Bed',
-      items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom3'),
-    },
-    {
-      id: 'b3_son_play',
-      name: "Kids' Play & Convertible Room",
-      items: BED3_SON_ROOM,
-    },
-    {
-      id: 'b3_wfh_office',
-      name: 'Home Office + Murphy Bed',
-      items: BED3_WFH_OFFICE,
-    },
-  ],
+  bedroom1: ROOM_DESIGN_OPTIONS.bedroom1.options.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['bedroom1'] })),
+  bedroom2: ROOM_DESIGN_OPTIONS.bedroom2.options.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['bedroom2'] })),
+  bedroom3: ROOM_DESIGN_OPTIONS.bedroom3.options.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['bedroom3'] })),
   living: [
-    ...LIVING_OPTIONS.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items })),
-    {
-      id: 'liv_formal',
-      name: 'Classic Formal (3-Seater + 2 Lounge)',
-      items: DEFAULT_FURNITURE.filter((x) => x.room === 'living'),
-    },
-    {
-      id: 'liv_family_l',
-      name: 'Classic Entertainer (L-Sectional 260×165)',
-      items: LIVING_ENTERTAINER,
-    },
+    ...LIVING_OPTIONS.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['living'] })),
+    { id: 'liv_formal', name: 'Classic Formal (3-Seater + 2 Lounge)', items: DEFAULT_FURNITURE.filter((x) => x.room === 'living'), rooms: ['living'] },
+    { id: 'liv_family_l', name: 'Classic Entertainer (L-Sectional 260×165)', items: LIVING_ENTERTAINER, rooms: ['living'] },
   ],
-  deck: [
-    {
-      id: 'deck_bistro',
-      name: 'Classic Bistro Pair',
-      items: DEFAULT_FURNITURE.filter((x) => x.room === 'deck'),
-    },
-    {
-      id: 'deck_green_bar',
-      name: 'Green Lounge + Swing & Bar',
-      items: DECK_GREEN_LOUNGE,
-    },
-  ],
-  bedroom2: [
-    {
-      id: 'b2_master_king',
-      name: 'Master King Hydraulic Suite',
-      items: DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom2'),
-    },
-    {
-      id: 'b2_master_lounge',
-      name: 'Master Suite + Reading Chair',
-      items: [
-        ...DEFAULT_FURNITURE.filter((x) => x.room === 'bedroom2'),
-        { id: 'b2_read_ch', type: 'lounge_chair', room: 'bedroom2', x: 13.05, z: 0.25, rotY: Math.PI * 0.72 },
-      ],
-    },
-  ],
+  deck: ROOM_DESIGN_OPTIONS.deck.options.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['deck'] })),
+  kitchen: ROOM_DESIGN_OPTIONS.kitchen.options.map((o) => ({ id: o.id, name: `${o.shortTitle} — ${o.name}`, items: o.items, rooms: ['kitchen', 'utility'] })),
   // 2BHK room swaps
   bed2_2: [
     {
@@ -1038,6 +1267,10 @@ export function computeTightClearances(furnitureItems) {
       ['coffee_table', 'lounge_chair'],
       ['lift_coffee_table', 'lounge_chair'],
       ['outdoor_chair', 'outdoor_side_table'],
+      ['hydraulic_king_bed', 'foot_storage_bench'],
+      ['hydraulic_queen_bed', 'foot_storage_bench'],
+      ['refrigerator', 'tall_pantry_unit'],
+      ['refrigerator', 'dishwasher'],
     ];
     for (const [t1, t2] of pairs) {
       if ((a.type === t1 && b.type === t2) || (a.type === t2 && b.type === t1)) return true;
