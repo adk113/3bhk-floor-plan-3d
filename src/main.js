@@ -17,9 +17,9 @@ import {
   SAMPLE_PRESETS, ROOM_PRESET_LIBRARY, LIVING_OPTIONS, EYE_HEIGHT,
   buildWallColliders, findRoomAt, getCatalogItem,
   getItemWorldAABB, formatAreaDual, formatDimsDual, computeTightClearances,
-} from './layout_math.js?v=3';
-import { buildArchitecture } from './architecture.js?v=3';
-import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=3';
+} from './layout_math.js?v=4';
+import { buildArchitecture } from './architecture.js?v=4';
+import { createFurnitureMesh, updateConvertibleAnimations, applyItemColor, applyItemScale } from './furniture.js?v=4';
 
 const STORAGE_KEY = 'b07_t17_custom_samples_v1';
 
@@ -105,7 +105,7 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
-const perspCam = new THREE.PerspectiveCamera(48, 16 / 9, 0.08, 140);
+const perspCam = new THREE.PerspectiveCamera(48, 16 / 9, 0.15, 110);
 const orthoCam = new THREE.OrthographicCamera(-12, 12, 8, -8, 0.1, 100);
 orthoCam.up.set(0, 0, -1);
 
@@ -136,8 +136,9 @@ sunLight.shadow.camera.left = -16;
 sunLight.shadow.camera.right = 20;
 sunLight.shadow.camera.top = 14;
 sunLight.shadow.camera.bottom = -14;
-sunLight.shadow.bias = -0.0005;
-sunLight.shadow.normalBias = 0.025;
+sunLight.shadow.bias = -0.0003;
+sunLight.shadow.normalBias = 0.03;
+sunLight.shadow.radius = 3;
 scene.add(sunLight, sunLight.target);
 
 const fillLight = new THREE.DirectionalLight('#c5daf5', 0.55);
@@ -884,6 +885,10 @@ function setBuildStage(stage, showNotification = true) {
       if (archObj.stageGroups[s]) archObj.stageGroups[s].visible = s <= currentStage;
     }
   }
+  // Hide raw concrete sub-floor whenever finish floors (Stage >= 2) are active to prevent z-fighting
+  if (archObj?.rawSubFloorGroup) {
+    archObj.rawSubFloorGroup.visible = currentStage < 2;
+  }
 
   for (const it of furnitureItems) {
     const m = meshesById.get(it.id);
@@ -977,6 +982,10 @@ function setLighting(evening) {
     renderer.toneMappingExposure = 1.15;
     archObj?.eveningLights.forEach((pt) => { pt.intensity = pt.userData.targetIntensity; });
     archObj?.emissiveFixtures.forEach((mat) => { mat.emissiveIntensity = 1.8; });
+    if (archObj?.skyMat) {
+      archObj.skyMat.map = archObj.eveSkyTex;
+      archObj.skyMat.needsUpdate = true;
+    }
     btn.classList.add('active');
     label.textContent = 'Warm Evening';
   } else {
@@ -991,6 +1000,10 @@ function setLighting(evening) {
     renderer.toneMappingExposure = 1.05;
     archObj?.eveningLights.forEach((pt) => { pt.intensity = 0.0; });
     archObj?.emissiveFixtures.forEach((mat) => { mat.emissiveIntensity = 0.35; });
+    if (archObj?.skyMat) {
+      archObj.skyMat.map = archObj.daySkyTex;
+      archObj.skyMat.needsUpdate = true;
+    }
     btn.classList.remove('active');
     label.textContent = 'Daylight';
   }
@@ -1358,21 +1371,46 @@ viewportEl.addEventListener('drop', (e) => {
 // ============================================================
 // Live Projected Dimension Labels (Rooms, Items, Tight Warnings)
 // ============================================================
+// Persistent DOM label pool (eliminates blinking caused by 60fps innerHTML recreation)
+const labelPool = new Map();
+const projVec = new THREE.Vector3();
+
+function upsertLabel(key, className, content, x, y) {
+  let el = labelPool.get(key);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = `dim-label ${className}`;
+    dimOverlay.appendChild(el);
+    labelPool.set(key, el);
+  } else if (el.dataset.cls !== className) {
+    el.className = `dim-label ${className}`;
+  }
+  el.dataset.cls = className;
+  if (el.dataset.txt !== content) {
+    el.innerHTML = content;
+    el.dataset.txt = content;
+  }
+  el.style.display = 'block';
+  el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+}
+
 function updateDimensionOverlay() {
-  if ((!showDimensions && !showClearances) || viewMode === 'fps' || tourState.active) {
-    dimOverlay.innerHTML = '';
+  const hideAll = (!showDimensions && !showClearances) || viewMode === 'fps' || tourState.active;
+  if (hideAll) {
+    if (dimOverlay.style.display !== 'none') dimOverlay.style.display = 'none';
     return;
   }
+  if (dimOverlay.style.display === 'none') dimOverlay.style.display = 'block';
+
   const cam = getActiveCamera();
   const w = viewportEl.clientWidth;
   const h = viewportEl.clientHeight;
-  const proj = new THREE.Vector3();
-  const html = [];
+  const seen = new Set();
 
   const toScreen = (x, y, z) => {
-    proj.set(x, y, z).project(cam);
-    if (proj.z < -1 || proj.z > 1) return null;
-    return [(proj.x * 0.5 + 0.5) * w, (-proj.y * 0.5 + 0.5) * h];
+    projVec.set(x, y, z).project(cam);
+    if (projVec.z < -1 || projVec.z > 1) return null;
+    return [(projVec.x * 0.5 + 0.5) * w, (-projVec.y * 0.5 + 0.5) * h];
   };
 
   if (showDimensions) {
@@ -1381,20 +1419,24 @@ function updateDimensionOverlay() {
       const sc = toScreen(r.labelPos[0], r.labelPos[1] + 0.15, r.labelPos[2]);
       if (!sc || sc[0] < -40 || sc[0] > w + 40 || sc[1] < -20 || sc[1] > h + 20) continue;
       const dims = formatAreaDual(r.x2 - r.x1, r.z2 - r.z1);
-      html.push(`<div class="dim-label dim-label-room" style="left:${sc[0].toFixed(1)}px;top:${sc[1].toFixed(1)}px"><strong>${r.shortName}</strong><span>${dims.ft} · ${dims.cm}</span></div>`);
+      const key = `r_${r.id}`;
+      seen.add(key);
+      upsertLabel(key, 'dim-label-room', `<strong>${r.shortName}</strong><span>${dims.ft} · ${dims.cm}</span>`, sc[0], sc[1]);
     }
 
     for (const it of furnitureItems) {
       if ((it.buildStage || 5) > currentStage) continue;
       const isSelected = it.id === selectedId;
-      const showAlways = ['dining_table', 'sofa_3seater', 'l_sectional_sofa', 'hydraulic_king_bed', 'hydraulic_queen_bed', 'murphy_bed_single', 'murphy_bed_queen', 'sofa_cum_bed', 'drop_leaf_table', 'loft_bed_son', 'split_wardrobe'].includes(it.type);
+      const showAlways = ['dining_table', 'sofa_3seater', 'l_sectional_sofa', 'hydraulic_king_bed', 'hydraulic_queen_bed', 'murphy_bed_single', 'murphy_bed_queen', 'sofa_cum_bed', 'drop_leaf_table', 'loft_bed_son', 'split_wardrobe', 'tv_storage_wall', 'crockery_tall_unit'].includes(it.type);
       if (!isSelected && !showAlways) continue;
       const aabb = getItemWorldAABB(it);
       const sc = toScreen(aabb.cx, aabb.maxY + 0.22, aabb.cz);
       if (!sc || sc[0] < 0 || sc[0] > w || sc[1] < 0 || sc[1] > h) continue;
       const d = formatDimsDual(aabb.dims.w, aabb.dims.d, aabb.dims.h);
       const spec = getCatalogItem(it.type);
-      html.push(`<div class="dim-label dim-label-item" style="left:${sc[0].toFixed(1)}px;top:${sc[1].toFixed(1)}px">${isSelected ? `${spec.name}<br/>` : ''}${d.cm} (${d.ft})</div>`);
+      const key = `i_${it.id}`;
+      seen.add(key);
+      upsertLabel(key, 'dim-label-item', `${isSelected ? `${spec.name}<br/>` : ''}${d.cm} (${d.ft})`, sc[0], sc[1]);
     }
   }
 
@@ -1404,11 +1446,15 @@ function updateDimensionOverlay() {
       const mz = (warn.p1[2] + warn.p2[2]) / 2;
       const sc = toScreen(mx, 0.16, mz);
       if (!sc || sc[0] < 0 || sc[0] > w || sc[1] < 0 || sc[1] > h) continue;
-      html.push(`<div class="dim-label dim-label-warn" style="left:${sc[0].toFixed(1)}px;top:${sc[1].toFixed(1)}px">⚠ ${warn.label}</div>`);
+      const key = `w_${warn.id}`;
+      seen.add(key);
+      upsertLabel(key, 'dim-label-warn', `⚠ ${warn.label}`, sc[0], sc[1]);
     }
   }
 
-  dimOverlay.innerHTML = html.join('');
+  for (const [key, el] of labelPool.entries()) {
+    if (!seen.has(key)) el.style.display = 'none';
+  }
 }
 
 // ============================================================
@@ -1561,21 +1607,34 @@ function capturePhoto1080p() {
   const prevH = viewportEl.clientHeight;
   const prevRatio = renderer.getPixelRatio();
   const prevSelVis = selectionRing.visible;
+  const prevClearVis = clearanceGroup.visible;
+  const prevGuides = showGuides;
+
+  // Hide planner UI rings, red warning bars & dashed guides for a clean, natural photo
   selectionRing.visible = false;
+  clearanceGroup.visible = false;
+  showGuides = false;
+  updateGuideVisibility();
+
   renderer.setPixelRatio(1);
   resizeRenderer(1920, 1080);
   renderer.render(scene, getActiveCamera());
   const dataURL = canvas.toDataURL('image/png');
   const link = document.createElement('a');
   link.href = dataURL;
-  link.download = `${activePlan.shortName.replace(/\s+/g, '-')}-Snapshot-${Date.now()}.png`;
+  link.download = `${activePlan.shortName.replace(/\s+/g, '-')}-Natural-Render-${Date.now()}.png`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+
+  // Restore interactive overlays cleanly
   selectionRing.visible = prevSelVis;
+  clearanceGroup.visible = prevClearVis;
+  showGuides = prevGuides;
+  updateGuideVisibility();
   renderer.setPixelRatio(prevRatio);
   resizeRenderer(prevW, prevH);
-  showToast('Downloaded 1920×1080 PNG snapshot!');
+  showToast('Downloaded clean 1920×1080 natural PNG render!');
 }
 
 function startWalkthroughVideo() {
@@ -1636,7 +1695,12 @@ function startWalkthroughVideo() {
   planControls.enabled = false;
   if (archObj) archObj.ceilingGroup.visible = true;
   selectionRing.visible = false;
+  clearanceGroup.visible = false;
   fiEl.classList.add('hidden');
+  livingOptionsBar.classList.add('hidden');
+  btnLivingOptions.classList.remove('active');
+  showGuides = false;
+  updateGuideVisibility();
   viewMode = 'dollhouse';
   perspCam.position.copy(tourState.startPos);
   perspCam.lookAt(tourState.startLook);
@@ -1657,6 +1721,9 @@ function stopWalkthroughVideo() {
   btn.classList.remove('recording');
   btn.textContent = 'Render Video';
   if (archObj) archObj.ceilingGroup.visible = false;
+  clearanceGroup.visible = true;
+  showGuides = document.getElementById('chk-guides').checked;
+  updateGuideVisibility();
   orbitControls.enabled = true;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   resizeRenderer();

@@ -122,13 +122,15 @@ html, body {
 /* Dimension Overlay */
 #dimension-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
 .dim-label {
-  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  position: absolute; top: 0; left: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  will-change: transform; white-space: nowrap;
   text-align: center; border-radius: 5px; line-height: 1.25;
   pointer-events: none; user-select: none; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
 }
 .dim-label-room {
-  background: rgba(11, 17, 25, 0.78); border: 1px solid rgba(245, 158, 11, 0.55);
-  color: #fef3c7; padding: 2px 6px; font-size: 10px; backdrop-filter: blur(4px);
+  background: rgba(11, 17, 25, 0.88); border: 1px solid rgba(245, 158, 11, 0.62);
+  color: #fef3c7; padding: 2px 6px; font-size: 10px;
 }
 .dim-label-room strong { display: block; font-size: 10.5px; color: #fff; }
 .dim-label-room span { font-family: var(--font-mono); font-size: 9px; color: #fde68a; }

@@ -8,12 +8,12 @@
  *   Stage 6: Decor & lighting (area rug, sheer curtains, hanging clothes, chandelier, LEDs)
  */
 import * as THREE from 'three';
-import { FLOOR_PLANS, CEILING_HEIGHT, DECK_RAILING_H } from './layout_math.js?v=3';
+import { FLOOR_PLANS, CEILING_HEIGHT, DECK_RAILING_H } from './layout_math.js?v=4';
 import {
   getVitrifiedTileMaterial, getWoodFloorMaterial, getDeckTileMaterial,
   getBathTileMaterial, getKitchenTileMaterial, getGraniteMaterial,
   getWallPaintMaterial, getWoodLaminateMaterial,
-} from './textures.js?v=3';
+} from './textures.js?v=4';
 
 function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -78,23 +78,49 @@ export function buildArchitecture(plan = FLOOR_PLANS['3bhk_unit02']) {
     new THREE.BoxGeometry(Math.max(48, spanX + 36), 0.2, Math.max(40, spanZ + 32)),
     new THREE.MeshStandardMaterial({ color: '#1b2432', roughness: 0.95, metalness: 0.05 })
   );
-  basePad.position.set(cx, -0.32, cz);
+  basePad.position.set(cx, -0.36, cz);
   basePad.receiveShadow = true;
   stageGroups[1].add(basePad);
 
-  addBox(stageGroups[1], spanX + 0.6, 0.22, spanZ + 0.6, cx, -0.11, cz, new THREE.MeshStandardMaterial({ color: '#333b46', roughness: 0.85 }), false, true);
+  // Lower plinth top face to y = -0.04 so it NEVER z-fights with finish room floors at y = 0.0
+  addBox(stageGroups[1], spanX + 0.6, 0.22, spanZ + 0.6, cx, -0.15, cz, new THREE.MeshStandardMaterial({ color: '#333b46', roughness: 0.85 }), false, true);
 
-  // Raw concrete sub-floor inside each room (visible during Stage 1 before finish floors appear!)
+  // Dedicated raw concrete sub-floor group (auto-hidden when finish floors activate in Stage >= 2)
+  const rawSubFloorGroup = new THREE.Group();
+  rawSubFloorGroup.name = 'RawSubFloor';
   for (const r of plan.rooms) {
     const rw = r.x2 - r.x1;
     const rd = r.z2 - r.z1;
     const raw = new THREE.Mesh(new THREE.PlaneGeometry(rw, rd), rawSlabMat);
     raw.rotation.x = -Math.PI / 2;
-    raw.position.set((r.x1 + r.x2) / 2, r.openAir ? -0.025 : -0.006, (r.z1 + r.z2) / 2);
+    raw.position.set((r.x1 + r.x2) / 2, r.openAir ? -0.032 : -0.018, (r.z1 + r.z2) / 2);
     raw.receiveShadow = true;
     raw.userData = { isFloor: true, roomId: r.id };
-    stageGroups[1].add(raw);
+    rawSubFloorGroup.add(raw);
   }
+  stageGroups[1].add(rawSubFloorGroup);
+
+  // Procedural gradient Sky Dome (looks natural through Deck sliding doors & windows)
+  const makeSkyTex = (topCol, midCol, botCol) => {
+    const sc = document.createElement('canvas');
+    sc.width = 16; sc.height = 256;
+    const sctx = sc.getContext('2d');
+    const g = sctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, topCol);
+    g.addColorStop(0.52, midCol);
+    g.addColorStop(1, botCol);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 16, 256);
+    const t = new THREE.CanvasTexture(sc);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const daySkyTex = makeSkyTex('#4b86c6', '#a8d0f2', '#f3ede1');
+  const eveSkyTex = makeSkyTex('#091326', '#16243d', '#2b2434');
+  const skyMat = new THREE.MeshBasicMaterial({ map: daySkyTex, side: THREE.BackSide, depthWrite: false, fog: false });
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(62, 28, 16), skyMat);
+  skyDome.position.set(cx, 0, cz);
+  archGroup.add(skyDome);
 
   // Exterior Shafts
   const shaftMat = new THREE.MeshStandardMaterial({ color: '#272f3b', roughness: 0.9 });
@@ -147,10 +173,11 @@ export function buildArchitecture(plan = FLOOR_PLANS['3bhk_unit02']) {
         addBox(stageGroups[2], len, 0.09, t + 0.014, (s1 + s2) / 2, 0.045, (wall.z1 + wall.z2) / 2, baseboardMat, false, true);
       }
     } else {
+      // Micro-offset Z walls & baseboards to eliminate perpendicular corner z-fighting
       const t = wall.x2 - wall.x1;
-      addBox(stageGroups[1], t, h, len, (wall.x1 + wall.x2) / 2, (y1 + y2) / 2, (s1 + s2) / 2, mat, true, true);
+      addBox(stageGroups[1], t, h - 0.003, len, (wall.x1 + wall.x2) / 2, (y1 + y2) / 2 - 0.0015, (s1 + s2) / 2, mat, true, true);
       if (y1 === 0) {
-        addBox(stageGroups[2], t + 0.014, 0.09, len, (wall.x1 + wall.x2) / 2, 0.045, (s1 + s2) / 2, baseboardMat, false, true);
+        addBox(stageGroups[2], t + 0.018, 0.086, len, (wall.x1 + wall.x2) / 2, 0.043, (s1 + s2) / 2, baseboardMat, false, true);
       }
     }
   };
@@ -336,11 +363,91 @@ export function buildArchitecture(plan = FLOOR_PLANS['3bhk_unit02']) {
     addBox(stageGroups[4], 0.03, 0.03, 0.92, t.shower[0], 2.05, t.shower[1], chromeMat, false, false);
   }
 
-  // ---- Stage 6: Decorative Area Rug & Lights ----
+  // ---- Stage 6: Decorative Area Rug (non-overlapping layers), Natural Plants, Wall Art & Floor Lamp ----
   if (plan.rug) {
     const r = plan.rug;
-    addBox(stageGroups[6], r.w, 0.014, r.d, r.x, 0.007, r.z, new THREE.MeshStandardMaterial({ color: '#d7cec1', roughness: 0.96 }), false, true);
-    addBox(stageGroups[6], r.w + 0.06, 0.01, r.d + 0.06, r.x, 0.005, r.z, new THREE.MeshStandardMaterial({ color: '#8f7d69', roughness: 0.96 }), false, true);
+    addBox(stageGroups[6], r.w + 0.08, 0.006, r.d + 0.08, r.x, 0.004, r.z, new THREE.MeshStandardMaterial({ color: '#8f7d69', roughness: 0.96 }), false, true);
+    addBox(stageGroups[6], r.w, 0.008, r.d, r.x, 0.011, r.z, new THREE.MeshStandardMaterial({ color: '#dfd6c8', roughness: 0.96 }), false, true);
+  }
+
+  // Helper: Tall potted indoor fiddle-leaf fig / palm
+  const addPottedPlant = (px, pz, scale = 1) => {
+    const pg = new THREE.Group();
+    pg.position.set(px, 0, pz);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.14 * scale, 0.36 * scale, 16), new THREE.MeshStandardMaterial({ color: '#e5dfd5', roughness: 0.72 }));
+    pot.position.y = 0.18 * scale;
+    pot.castShadow = true;
+    pot.receiveShadow = true;
+    pg.add(pot);
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.16 * scale, 0.02, 12), new THREE.MeshStandardMaterial({ color: '#3b2b1e', roughness: 0.98 }));
+    soil.position.y = 0.36 * scale;
+    pg.add(soil);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * scale, 0.032 * scale, 0.78 * scale, 8), new THREE.MeshStandardMaterial({ color: '#5b4029', roughness: 0.9 }));
+    trunk.position.y = 0.72 * scale;
+    trunk.castShadow = true;
+    pg.add(trunk);
+    const leafDark = new THREE.MeshStandardMaterial({ color: '#2f5d38', roughness: 0.78 });
+    const leafMid = new THREE.MeshStandardMaterial({ color: '#457947', roughness: 0.78 });
+    [[0, 1.18, 0, 0.24], [0.16, 1.04, 0.10, 0.19], [-0.17, 1.08, 0.08, 0.20], [0.10, 1.02, -0.15, 0.18], [-0.12, 0.96, -0.14, 0.17]]
+      .forEach(([lx, ly, lz, lr], idx) => {
+        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(lr * scale, 1), idx % 2 === 0 ? leafDark : leafMid);
+        puff.position.set(lx * scale, ly * scale, lz * scale);
+        puff.scale.set(1.05, 0.72, 1.0);
+        puff.castShadow = true;
+        pg.add(puff);
+      });
+    stageGroups[6].add(pg);
+  };
+
+  // Helper: Minimalist framed abstract wall art canvas
+  const addWallArt = (ax, ay, az, rotY, w, h, accentHex = '#c89d47') => {
+    const ag = new THREE.Group();
+    ag.position.set(ax, ay, az);
+    ag.rotation.y = rotY;
+    addBox(ag, w + 0.06, h + 0.06, 0.03, 0, 0, 0, new THREE.MeshStandardMaterial({ color: '#4f3726', roughness: 0.5 }), false, true);
+    const ac = document.createElement('canvas');
+    ac.width = 256; ac.height = 192;
+    const actx = ac.getContext('2d');
+    actx.fillStyle = '#f2ede4'; actx.fillRect(0, 0, 256, 192);
+    actx.fillStyle = '#3f5d78'; actx.beginPath(); actx.arc(92, 108, 52, 0, Math.PI * 2); actx.fill();
+    actx.fillStyle = accentHex; actx.beginPath(); actx.arc(165, 86, 44, 0, Math.PI * 2); actx.fill();
+    actx.fillStyle = '#6d8471'; actx.fillRect(42, 134, 172, 22);
+    const atex = new THREE.CanvasTexture(ac);
+    atex.colorSpace = THREE.SRGBColorSpace;
+    const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: atex, roughness: 0.85 }));
+    canvasMesh.position.z = 0.017;
+    ag.add(canvasMesh);
+    stageGroups[6].add(ag);
+  };
+
+  // Stage natural greenery, art & floor lamp in 3BHK / 2BHK
+  if (plan.id === '3bhk_unit02') {
+    addPottedPlant(10.52, 3.66, 1.05);  // Living / Deck corner fiddle-leaf fig
+    addPottedPlant(8.02, -0.35, 0.85);   // Foyer welcome plant
+    addPottedPlant(16.12, -2.42, 0.92);  // Master Suite corner plant
+    addPottedPlant(4.06, 3.65, 0.85);    // Dining / Deck corner plant
+    addWallArt(3.77, 1.62, 2.35, Math.PI / 2, 0.92, 0.68, '#c89d47'); // Dining art
+    addWallArt(8.32, 1.58, -0.95, -Math.PI / 2, 0.72, 0.56, '#b67879'); // Foyer art
+    addWallArt(16.52, 1.55, -0.82, -Math.PI / 2, 1.15, 0.72, '#3f5d78'); // Master headboard art
+
+    // Warm brass arched floor lamp beside lounge
+    const fl = new THREE.Group();
+    fl.position.set(10.42, 0, 1.38);
+    const flBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.04, 18), new THREE.MeshStandardMaterial({ color: '#d4a657', roughness: 0.28, metalness: 0.85 }));
+    flBase.position.y = 0.02;
+    fl.add(flBase);
+    const flPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.62, 10), new THREE.MeshStandardMaterial({ color: '#d4a657', roughness: 0.28, metalness: 0.85 }));
+    flPole.position.y = 0.83;
+    fl.add(flPole);
+    const flShade = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.26, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#fff5e1', emissive: '#ffbe66', emissiveIntensity: 0.45, side: THREE.DoubleSide, roughness: 0.85 }));
+    flShade.position.set(0, 1.62, 0);
+    fl.add(flShade);
+    emissiveFixtures.push(flShade.material);
+    stageGroups[6].add(fl);
+  } else {
+    addPottedPlant(5.12, 3.35, 0.95);
+    addPottedPlant(10.12, -1.15, 0.85);
+    addWallArt(0.04, 1.58, 1.45, Math.PI / 2, 0.88, 0.64, '#c89d47');
   }
 
   // ---- Removable Ceiling Group (Hidden in Dollhouse & 2D Plan; Shown in FPS & Video) ----
@@ -392,6 +499,10 @@ export function buildArchitecture(plan = FLOOR_PLANS['3bhk_unit02']) {
     archGroup,
     ceilingGroup,
     stageGroups,
+    rawSubFloorGroup,
+    skyMat,
+    daySkyTex,
+    eveSkyTex,
     eveningLights,
     emissiveFixtures,
     slidingDoorPanels,
